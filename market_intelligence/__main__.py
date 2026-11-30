@@ -230,7 +230,7 @@ def main(argv=None):
             result=verify(db,args.collection,args.json)
         elif args.command=='migrate':
             migrate(db)
-            result={'schema':'026_rap_documents','status':'ready'}
+            result={'schema':'027_rap_findings_rules7','status':'ready'}
         elif args.command=='refresh-views':
             from .views import refresh_views
             result=refresh_views(db,args.as_of)
