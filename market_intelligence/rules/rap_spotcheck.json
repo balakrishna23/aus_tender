@@ -1,0 +1,1021 @@
+{
+ "checked_on": "2026-12-01",
+ "parser_revision": "rap-rules-6",
+ "method": "30 matched plans drawn at random (md5 of the document hash) out of 100. Every stored value (12 fields, 360 in all) was compared with the plan text by a second AI reviewer (Codex), with page and quote; spot-verified by Claude. Accuracy = correct / (correct + wrong); unclear values are excluded.",
+ "summary": {
+  "plans_checked": 30,
+  "fields_checked": 360,
+  "correct": 237,
+  "wrong": 118,
+  "unclear": 5,
+  "accuracy": 0.6676,
+  "by_field": {
+   "rap_type": {
+    "correct": 30,
+    "wrong": 0,
+    "unclear": 0
+   },
+   "period": {
+    "correct": 30,
+    "wrong": 0,
+    "unclear": 0
+   },
+   "has_procurement_target": {
+    "correct": 18,
+    "wrong": 11,
+    "unclear": 1
+   },
+   "procurement_spend_percent": {
+    "correct": 20,
+    "wrong": 9,
+    "unclear": 1
+   },
+   "procurement_spend_money": {
+    "correct": 21,
+    "wrong": 8,
+    "unclear": 1
+   },
+   "supplier_relationships_target": {
+    "correct": 9,
+    "wrong": 21,
+    "unclear": 0
+   },
+   "employment_target": {
+    "correct": 14,
+    "wrong": 16,
+    "unclear": 0
+   },
+   "employment_target_percent": {
+    "correct": 10,
+    "wrong": 19,
+    "unclear": 1
+   },
+   "employment_target_count": {
+    "correct": 19,
+    "wrong": 11,
+    "unclear": 0
+   },
+   "supply_nation_membership": {
+    "correct": 15,
+    "wrong": 15,
+    "unclear": 0
+   },
+   "procurement_strategy": {
+    "correct": 22,
+    "wrong": 8,
+    "unclear": 0
+   },
+   "certified_required": {
+    "correct": 29,
+    "wrong": 0,
+    "unclear": 1
+   }
+  }
+ },
+ "wrong": [
+  {
+   "organisation": "NRMA Motoring & Services",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 12,
+   "page": 17,
+   "evidence": "Continue to source and partner with a minimum of 12 First Nations businesses"
+  },
+  {
+   "organisation": "UGL Pty Ltd",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 50,
+   "page": 38,
+   "evidence": "Each year maintain working contracts with over 50 Aboriginal and Torres Strait Islander suppliers"
+  },
+  {
+   "organisation": "UGL Pty Ltd",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 2,
+   "page": 38,
+   "evidence": "Employ at least two, with a stretch of four, Aboriginal and Torres Strait Islander graduates by 2028."
+  },
+  {
+   "organisation": "UGL Pty Ltd",
+   "field": "supply_nation_membership",
+   "stored": false,
+   "plan_says": true,
+   "page": 39,
+   "evidence": "Maintain annual memberships with Aboriginal and Torres Strait Islander business directories nationally, including Supply Nation"
+  },
+  {
+   "organisation": "UGL Pty Ltd",
+   "field": "procurement_strategy",
+   "stored": false,
+   "plan_says": true,
+   "page": 38,
+   "evidence": "Review, update and implement an Aboriginal and Torres Strait Islander procurement strategy."
+  },
+  {
+   "organisation": "Brotherhood of St Laurence",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 39,
+   "evidence": "Maintain commercial relationships with a minimum of 5 Aboriginal and/or Torres Strait Islander businesses."
+  },
+  {
+   "organisation": "Brotherhood of St Laurence",
+   "field": "procurement_spend_percent",
+   "stored": null,
+   "plan_says": 10,
+   "page": 39,
+   "evidence": "10% by 2028"
+  },
+  {
+   "organisation": "Brotherhood of St Laurence",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 5,
+   "page": 39,
+   "evidence": "Maintain commercial relationships with a minimum of 5 Aboriginal and/or Torres Strait Islander businesses."
+  },
+  {
+   "organisation": "Brotherhood of St Laurence",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 38,
+   "evidence": "Increase the percentage of First Nations staff employed in our workforce from 0.9% to 5% by 2028."
+  },
+  {
+   "organisation": "Brotherhood of St Laurence",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 5,
+   "page": 38,
+   "evidence": "5% by 30 December 2028"
+  },
+  {
+   "organisation": "The Benchmarque Group Pty Ltd",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 21,
+   "evidence": "Target $10,000 annual procurement of Aboriginal and Torres Strait Islander businesses"
+  },
+  {
+   "organisation": "The Benchmarque Group Pty Ltd",
+   "field": "procurement_spend_money",
+   "stored": null,
+   "plan_says": 10000,
+   "page": 21,
+   "evidence": "Target $10,000 annual procurement of Aboriginal and Torres Strait Islander businesses"
+  },
+  {
+   "organisation": "The Benchmarque Group Pty Ltd",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 3,
+   "page": 21,
+   "evidence": "Maintain commercial relationships* with three Aboriginal and Torres Strait Islander businesses."
+  },
+  {
+   "organisation": "The Benchmarque Group Pty Ltd",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 20,
+   "evidence": "Aim to exceed 10% of First Nations staff employed on a full-time basis by the end of 2026."
+  },
+  {
+   "organisation": "The Benchmarque Group Pty Ltd",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 10,
+   "page": 20,
+   "evidence": "Aim to exceed 10% of First Nations staff employed on a full-time basis by the end of 2026."
+  },
+  {
+   "organisation": "The Benchmarque Group Pty Ltd",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 21,
+   "evidence": "Continue to investigate Supply Nation membership based on annual turnover and eligibility."
+  },
+  {
+   "organisation": "The Benchmarque Group Pty Ltd",
+   "field": "procurement_strategy",
+   "stored": false,
+   "plan_says": true,
+   "page": 21,
+   "evidence": "conduct an annual review of procurement practices and policy"
+  },
+  {
+   "organisation": "WSP Australia",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 24,
+   "evidence": "Increase engagement of Aboriginal and Torres Strait Islander direct suppliers through ‘indirect procurement spend’ (Tier 1) by 0.25% each year"
+  },
+  {
+   "organisation": "WSP Australia",
+   "field": "procurement_spend_percent",
+   "stored": null,
+   "plan_says": 1.25,
+   "page": 24,
+   "evidence": "to reach 1.25% by 2029."
+  },
+  {
+   "organisation": "WSP Australia",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 24,
+   "evidence": "Maintain and evolve Supply Nation relationship"
+  },
+  {
+   "organisation": "Australian Broadcasting Corporation (ABC)",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 61,
+   "evidence": "Ensure at least 3% procurement from Indigenous suppliers (excepting major technical and broadcast contracts)."
+  },
+  {
+   "organisation": "Australian Broadcasting Corporation (ABC)",
+   "field": "procurement_spend_percent",
+   "stored": null,
+   "plan_says": 3,
+   "page": 61,
+   "evidence": "Ensure at least 3% procurement from Indigenous suppliers (excepting major technical and broadcast contracts)."
+  },
+  {
+   "organisation": "Australian Broadcasting Corporation (ABC)",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 58,
+   "evidence": "Ensure that the proportion of Indigenous employees at the ABC is at least 3.4%."
+  },
+  {
+   "organisation": "Australian Broadcasting Corporation (ABC)",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 3.4,
+   "page": 58,
+   "evidence": "Ensure that the proportion of Indigenous employees at the ABC is at least 3.4%."
+  },
+  {
+   "organisation": "Australian Broadcasting Corporation (ABC)",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 55,
+   "page": 65,
+   "evidence": "to 55 by June 2026."
+  },
+  {
+   "organisation": "Australian Broadcasting Corporation (ABC)",
+   "field": "procurement_strategy",
+   "stored": false,
+   "plan_says": true,
+   "page": 61,
+   "evidence": "Periodically review and update the guidance on Indigenous procurement in the ABC’s Social and Sustainable Procurement Strategy."
+  },
+  {
+   "organisation": "Country Arts SA (CASA)",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 23,
+   "evidence": "Target of $200,000 for annual procurement from First Nations businesses."
+  },
+  {
+   "organisation": "Country Arts SA (CASA)",
+   "field": "procurement_spend_money",
+   "stored": null,
+   "plan_says": 200000,
+   "page": 23,
+   "evidence": "Target of $200,000 for annual procurement from First Nations businesses."
+  },
+  {
+   "organisation": "Country Arts SA (CASA)",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 3,
+   "page": 23,
+   "evidence": "Maintain commercial relationships with three First Nations businesses"
+  },
+  {
+   "organisation": "Country Arts SA (CASA)",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 1,
+   "page": 23,
+   "evidence": "the long-term sustainable employment of one First Nations arts worker"
+  },
+  {
+   "organisation": "Country Arts SA (CASA)",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 23,
+   "evidence": "Investigate Supply Nation membership."
+  },
+  {
+   "organisation": "Legal Aid WA",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 38,
+   "evidence": "Increase the percentage of First Nations staff to 10 per cent of all Legal Aid staff."
+  },
+  {
+   "organisation": "Legal Aid WA",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 10,
+   "page": 38,
+   "evidence": "Increase the percentage of First Nations staff to 10 per cent of all Legal Aid staff."
+  },
+  {
+   "organisation": "Legal Aid WA",
+   "field": "procurement_strategy",
+   "stored": false,
+   "plan_says": true,
+   "page": 39,
+   "evidence": "Review First Nations procurement strategies to identify new opportunities and address any barriers to engagement"
+  },
+  {
+   "organisation": "Mission Australia",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 48,
+   "evidence": "Aim for over $500,000 per year in procurement from Supply Nation suppliers."
+  },
+  {
+   "organisation": "Mission Australia",
+   "field": "procurement_spend_money",
+   "stored": null,
+   "plan_says": 500000,
+   "page": 48,
+   "evidence": "Aim for over $500,000 per year in procurement from Supply Nation suppliers."
+  },
+  {
+   "organisation": "Mission Australia",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 30,
+   "page": 48,
+   "evidence": "Maintain commercial relationships with at least 30 Aboriginal and/or Torres Strait Islander businesses."
+  },
+  {
+   "organisation": "Mission Australia",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 41,
+   "evidence": "Increase Aboriginal and Torres Strait Islander representation across the organisation to 8%."
+  },
+  {
+   "organisation": "Mission Australia",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 8,
+   "page": 41,
+   "evidence": "Increase Aboriginal and Torres Strait Islander representation across the organisation to 8%."
+  },
+  {
+   "organisation": "Mission Australia",
+   "field": "supply_nation_membership",
+   "stored": false,
+   "plan_says": true,
+   "page": 48,
+   "evidence": "Maintain Supply Nation membership."
+  },
+  {
+   "organisation": "Mission Australia",
+   "field": "procurement_strategy",
+   "stored": false,
+   "plan_says": true,
+   "page": 48,
+   "evidence": "Update our Aboriginal and Torres Strait Islander Procurement Strategy."
+  },
+  {
+   "organisation": "BP Australia",
+   "field": "procurement_spend_money",
+   "stored": 270000.0,
+   "plan_says": null,
+   "page": 35,
+   "evidence": "with a target of providing $270,000 in savings during 2022-2025."
+  },
+  {
+   "organisation": "BP Australia",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 10,
+   "page": 34,
+   "evidence": "Maintain commercial relationships with ten Indigenous and/or Torres Strait Islander suppliers."
+  },
+  {
+   "organisation": "BP Australia",
+   "field": "employment_target_percent",
+   "stored": 100.0,
+   "plan_says": 4,
+   "page": 33,
+   "evidence": "to at least 4% by 2026"
+  },
+  {
+   "organisation": "BP Australia",
+   "field": "procurement_strategy",
+   "stored": false,
+   "plan_says": true,
+   "page": 34,
+   "evidence": "Continuously review and adapt Indigenous procurement opportunity plan and policy."
+  },
+  {
+   "organisation": "Barnardos Australia",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 18,
+   "evidence": "Maintain commercial relationships with a minimum of 15 Aboriginal and/or Torres Strait Islander businesses/suppliers"
+  },
+  {
+   "organisation": "Barnardos Australia",
+   "field": "employment_target_percent",
+   "stored": 80.0,
+   "plan_says": 10,
+   "page": 17,
+   "evidence": "Increase Aboriginal and Torres Strait Islander employment within Barnardos to 10%."
+  },
+  {
+   "organisation": "Our Watch",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 32,
+   "evidence": "Maintain a 1% annual target for procurement from Aboriginal and Torres Strait Islander businesses."
+  },
+  {
+   "organisation": "Our Watch",
+   "field": "procurement_spend_percent",
+   "stored": null,
+   "plan_says": 1,
+   "page": 32,
+   "evidence": "Maintain a 1% annual target for procurement from Aboriginal and Torres Strait Islander businesses."
+  },
+  {
+   "organisation": "Our Watch",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 10,
+   "page": 32,
+   "evidence": "Maintain commercial relationships with a minimum of ten Aboriginal and/or Torres Strait Islander businesses"
+  },
+  {
+   "organisation": "Our Watch",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 31,
+   "evidence": "from four employees in 2025 to six in 2028."
+  },
+  {
+   "organisation": "Our Watch",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 6,
+   "page": 31,
+   "evidence": "from four employees in 2025 to six in 2028."
+  },
+  {
+   "organisation": "Our Watch",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 32,
+   "evidence": "Investigate Supply Nation membership."
+  },
+  {
+   "organisation": "Main Roads WA",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 10,
+   "page": 36,
+   "evidence": "Maintain commercial relationships with a minimum of 10 Aboriginal and Torres Strait Islander businesses"
+  },
+  {
+   "organisation": "Main Roads WA",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 32,
+   "evidence": "Increase Aboriginal employment target from 5% percent to 8% percent of FTEs by 2027."
+  },
+  {
+   "organisation": "Main Roads WA",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 8,
+   "page": 32,
+   "evidence": "Increase Aboriginal employment target from 5% percent to 8% percent of FTEs by 2027."
+  },
+  {
+   "organisation": "Main Roads WA",
+   "field": "supply_nation_membership",
+   "stored": false,
+   "plan_says": true,
+   "page": 34,
+   "evidence": "Maintain our Supply Nation Membership."
+  },
+  {
+   "organisation": "Main Roads WA",
+   "field": "procurement_strategy",
+   "stored": false,
+   "plan_says": true,
+   "page": 34,
+   "evidence": "Continue to implement and advance opportunities for Aboriginal and Torres Strait Islander businesses consistent with the WA Aboriginal Procurement Strategy."
+  },
+  {
+   "organisation": "City of Fremantle WA",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 3,
+   "page": 46,
+   "evidence": "Maintain commercial relationships with three Aboriginal and/or Torres Strait Islander businesses"
+  },
+  {
+   "organisation": "City of Fremantle WA",
+   "field": "employment_target_percent",
+   "stored": 3.5,
+   "plan_says": 4,
+   "page": 44,
+   "evidence": "from 3.5% base at December 2024, 3.75% by December 2025 and 4% by December 2026."
+  },
+  {
+   "organisation": "City of Fremantle WA",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 46,
+   "evidence": "Investigate Supply Nation membership."
+  },
+  {
+   "organisation": "Water Corporation (WA)",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 14,
+   "evidence": "Award 30 contracts to Aboriginal suppliers with a total value of 20 million dollars"
+  },
+  {
+   "organisation": "Water Corporation (WA)",
+   "field": "procurement_spend_money",
+   "stored": null,
+   "plan_says": 20000000,
+   "page": 14,
+   "evidence": "Award 30 contracts to Aboriginal suppliers with a total value of 20 million dollars"
+  },
+  {
+   "organisation": "Water Corporation (WA)",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 10,
+   "page": 14,
+   "evidence": "through at least 10 different Aboriginal suppliers."
+  },
+  {
+   "organisation": "Water Corporation (WA)",
+   "field": "employment_target_percent",
+   "stored": 100.0,
+   "plan_says": null,
+   "page": 11,
+   "evidence": "100% of all newly engaged staff to complete mandatory online Aboriginal cultural awareness training"
+  },
+  {
+   "organisation": "The GPT Group",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 5,
+   "page": 43,
+   "evidence": "Maintain commercial relationships with at least five First Nations businesses"
+  },
+  {
+   "organisation": "The GPT Group",
+   "field": "employment_target_count",
+   "stored": 8.0,
+   "plan_says": 5,
+   "page": 42,
+   "evidence": "support 5 interns annually"
+  },
+  {
+   "organisation": "The GPT Group",
+   "field": "supply_nation_membership",
+   "stored": false,
+   "plan_says": true,
+   "page": 42,
+   "evidence": "Maintain membership with Supply Nation"
+  },
+  {
+   "organisation": "ISS Facility Services Australia Limited",
+   "field": "procurement_spend_percent",
+   "stored": 2.0,
+   "plan_says": null,
+   "page": 51,
+   "evidence": "Our First Nations business spend will improve by 2% year on year."
+  },
+  {
+   "organisation": "ISS Facility Services Australia Limited",
+   "field": "procurement_spend_money",
+   "stored": 5000.0,
+   "plan_says": 750000,
+   "page": 13,
+   "evidence": "Our partnership aims to transition over $750K in product supply through First Nations Business"
+  },
+  {
+   "organisation": "ISS Facility Services Australia Limited",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 48,
+   "evidence": "Increase Aboriginal and Torres Strait Islander employment to 3%."
+  },
+  {
+   "organisation": "ISS Facility Services Australia Limited",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 3,
+   "page": 48,
+   "evidence": "Increase Aboriginal and Torres Strait Islander employment to 3%."
+  },
+  {
+   "organisation": "ISS Facility Services Australia Limited",
+   "field": "supply_nation_membership",
+   "stored": false,
+   "plan_says": true,
+   "page": 50,
+   "evidence": "Maintain Supply Nation membership."
+  },
+  {
+   "organisation": "Association of Independent Schools of SA (AISSA)",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 10,
+   "page": 28,
+   "evidence": "Maintain 10 commercial relationships with Aboriginal and/or Torres Strait Islander businesses."
+  },
+  {
+   "organisation": "Association of Independent Schools of SA (AISSA)",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 28,
+   "evidence": "Use every endeavour to increase by 100% the number of Aboriginal and Torres Strait Islanders employed by the AISSA."
+  },
+  {
+   "organisation": "Association of Independent Schools of SA (AISSA)",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 2,
+   "page": 28,
+   "evidence": "increase by 100% the number of Aboriginal and Torres Strait Islanders employed by the AISSA."
+  },
+  {
+   "organisation": "Association of Independent Schools of SA (AISSA)",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 28,
+   "evidence": "Continue to utilise Supply Nation members"
+  },
+  {
+   "organisation": "City of Sydney",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 34,
+   "evidence": "Increase Aboriginal and Torres Strait Islander employment from 2.8% to 4.6% of the total workforce by 2028"
+  },
+  {
+   "organisation": "City of Sydney",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 4.6,
+   "page": 34,
+   "evidence": "Increase Aboriginal and Torres Strait Islander employment from 2.8% to 4.6% of the total workforce by 2028"
+  },
+  {
+   "organisation": "City of Sydney",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 35,
+   "evidence": "Continue to identify Aboriginal and Torres Strait Islander businesses through Supply Nation"
+  },
+  {
+   "organisation": "Australia and New Zealand Banking Group (ANZ)",
+   "field": "procurement_spend_money",
+   "stored": 50000000000.0,
+   "plan_says": 30000000,
+   "page": 13,
+   "evidence": "Spend $30 million with First Nations-owned businesses"
+  },
+  {
+   "organisation": "Australia and New Zealand Banking Group (ANZ)",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 15,
+   "page": 13,
+   "evidence": "Utilise the services of at least 15 First Nations-owned businesses per year."
+  },
+  {
+   "organisation": "Australia and New Zealand Banking Group (ANZ)",
+   "field": "employment_target_percent",
+   "stored": 60.0,
+   "plan_says": 1,
+   "page": 14,
+   "evidence": "Increase First Nations representation in Groups 1-4 roles5 in Australia to 1%."
+  },
+  {
+   "organisation": "WA Department of Planning, Lands and Heritage",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 34,
+   "evidence": "to achieve Aboriginal employment target (5 per cent)."
+  },
+  {
+   "organisation": "WA Department of Planning, Lands and Heritage",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 5,
+   "page": 34,
+   "evidence": "to achieve Aboriginal employment target (5 per cent)."
+  },
+  {
+   "organisation": "WA Department of Planning, Lands and Heritage",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 2,
+   "page": 24,
+   "evidence": "recruiting two Aboriginal staff members to be based in Karratha and Geraldton."
+  },
+  {
+   "organisation": "Monadelphous Group Limited",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 29,
+   "evidence": "with a $25 million spend in the first year and increase year-on-year."
+  },
+  {
+   "organisation": "Monadelphous Group Limited",
+   "field": "procurement_spend_money",
+   "stored": null,
+   "plan_says": 25000000,
+   "page": 29,
+   "evidence": "with a $25 million spend in the first year and increase year-on-year."
+  },
+  {
+   "organisation": "Monadelphous Group Limited",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 10,
+   "page": 29,
+   "evidence": "Maintain and further develop commercial relationships with at least ten (10) Aboriginal and Torres Strait Islander businesses"
+  },
+  {
+   "organisation": "Monadelphous Group Limited",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 28,
+   "evidence": "Maintain at least three and a half per cent (3.5%) Aboriginal and Torres Strait Islander representation within our Australian workforce."
+  },
+  {
+   "organisation": "Monadelphous Group Limited",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 3.5,
+   "page": 28,
+   "evidence": "Maintain at least three and a half per cent (3.5%) Aboriginal and Torres Strait Islander representation within our Australian workforce."
+  },
+  {
+   "organisation": "Civil Aviation Safety Authority (CASA)",
+   "field": "procurement_spend_percent",
+   "stored": 2.0,
+   "plan_says": null,
+   "page": 45,
+   "evidence": "Set target of 2% year-on-year growth for Indigenous business procurement."
+  },
+  {
+   "organisation": "Civil Aviation Safety Authority (CASA)",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 3,
+   "page": 44,
+   "evidence": "Maintain commercial relationships with 3 Aboriginal and/or Torres Strait Islander businesses."
+  },
+  {
+   "organisation": "Civil Aviation Safety Authority (CASA)",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 44,
+   "evidence": "4.5% in 2025-26."
+  },
+  {
+   "organisation": "Civil Aviation Safety Authority (CASA)",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 4.5,
+   "page": 44,
+   "evidence": "4.5% in 2025-26."
+  },
+  {
+   "organisation": "Civil Aviation Safety Authority (CASA)",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 44,
+   "evidence": "Investigate Supply Nation membership."
+  },
+  {
+   "organisation": "QIC Limited",
+   "field": "procurement_spend_percent",
+   "stored": 15.0,
+   "plan_says": null,
+   "page": 36,
+   "evidence": "Increase procurement spend from Aboriginal and Torres Strait Islander businesses by 15% each year"
+  },
+  {
+   "organisation": "QIC Limited",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 35,
+   "evidence": "to ten FTE by end of May 2027."
+  },
+  {
+   "organisation": "QIC Limited",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 10,
+   "page": 35,
+   "evidence": "to ten FTE by end of May 2027."
+  },
+  {
+   "organisation": "YWCA Canberra",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 14,
+   "evidence": "Increase the proportion of Aboriginal and Torres Strait Islander staff in the workforce, with a 2% target."
+  },
+  {
+   "organisation": "YWCA Canberra",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 2,
+   "page": 14,
+   "evidence": "Increase the proportion of Aboriginal and Torres Strait Islander staff in the workforce, with a 2% target."
+  },
+  {
+   "organisation": "YWCA Canberra",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 14,
+   "evidence": "Investigate Supply Nation membership."
+  },
+  {
+   "organisation": "Advanced Personnel Management (APM)",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 20,
+   "evidence": "Achieve 1% annual procurement at APM from First Nations-owned businesses."
+  },
+  {
+   "organisation": "Advanced Personnel Management (APM)",
+   "field": "procurement_spend_percent",
+   "stored": null,
+   "plan_says": 1,
+   "page": 20,
+   "evidence": "Achieve 1% annual procurement at APM from First Nations-owned businesses."
+  },
+  {
+   "organisation": "Advanced Personnel Management (APM)",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 5,
+   "page": 20,
+   "evidence": "Maintain commercial relationships with five First Nations-owned businesses."
+  },
+  {
+   "organisation": "Advanced Personnel Management (APM)",
+   "field": "procurement_strategy",
+   "stored": false,
+   "plan_says": true,
+   "page": 20,
+   "evidence": "Review, update and implement APM’s First Nations Procurement Strategy."
+  },
+  {
+   "organisation": "BGIS",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 5,
+   "page": 34,
+   "evidence": "Enter into five new commercial relationships with Aboriginal and Torres Strait Islander organisations"
+  },
+  {
+   "organisation": "BGIS",
+   "field": "employment_target_percent",
+   "stored": 100.0,
+   "plan_says": 9,
+   "page": 32,
+   "evidence": "2025 – target 9%"
+  },
+  {
+   "organisation": "BGIS",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 10,
+   "page": 32,
+   "evidence": "Minimum of 10 internship placements offered per annum."
+  },
+  {
+   "organisation": "Gilbert and Tobin",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 3,
+   "page": 41,
+   "evidence": "Maintain commercial relationships with at least three Major First Nations businesses"
+  },
+  {
+   "organisation": "Gilbert and Tobin",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 2,
+   "page": 39,
+   "evidence": "at least two cadet placements annually in both Perth and Melbourne."
+  },
+  {
+   "organisation": "Gilbert and Tobin",
+   "field": "supply_nation_membership",
+   "stored": false,
+   "plan_says": true,
+   "page": 41,
+   "evidence": "Maintain active membership with Supply Nation"
+  },
+  {
+   "organisation": "Mackillop Family Services",
+   "field": "procurement_spend_percent",
+   "stored": null,
+   "plan_says": 1.5,
+   "page": 61,
+   "evidence": "with a goal of 1.5 percent of total goods and services spend by 2028."
+  },
+  {
+   "organisation": "Mackillop Family Services",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 40,
+   "page": 61,
+   "evidence": "Maintain commercial relationships with 40 plus Aboriginal and Torres Strait Islander business partners"
+  },
+  {
+   "organisation": "Mackillop Family Services",
+   "field": "employment_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 60,
+   "evidence": "Increase Aboriginal and Torres Strait Islander employment from 4 percent to 5 percent by 2028."
+  },
+  {
+   "organisation": "Mackillop Family Services",
+   "field": "employment_target_percent",
+   "stored": null,
+   "plan_says": 5,
+   "page": 60,
+   "evidence": "Increase Aboriginal and Torres Strait Islander employment from 4 percent to 5 percent by 2028."
+  },
+  {
+   "organisation": "Mackillop Family Services",
+   "field": "employment_target_count",
+   "stored": null,
+   "plan_says": 1,
+   "page": 59,
+   "evidence": "Recruit to an identified Family and Cultural Support role within MacKillop Education"
+  },
+  {
+   "organisation": "TAFE Queensland",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 5,
+   "page": 35,
+   "evidence": "Maintain commercial relationships with at least five First Nations businesses in each TAFE Queensland region."
+  }
+ ]
+}
