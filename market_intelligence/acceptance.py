@@ -16,6 +16,38 @@ from sqlalchemy import text
 from .reporting import json_value
 
 OUR_FAMILIES = ('ICT services', 'labour hire and recruitment')
+RAP_SPOTCHECK = Path(__file__).parent / 'rules' / 'rap_spotcheck.json'
+SPOTCHECK_SPEC = 'Extraction is spot-checked on 30 RAPs with at least 90% field accuracy'
+
+
+def load_rap_spotcheck(path=RAP_SPOTCHECK):
+    """The newest recorded spot check of the rule-based RAP reader, or None."""
+    path = Path(path)
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+
+
+def rap_spotcheck_criterion(check, approved_llm_extractions=0):
+    """Spec 2e spot check. The rule-based reader replaced the parked model extraction, so its stored values are what a
+    spot check must test: 30 random matched plans, every field compared with the plan text. A passing check is still
+    the owner's to accept (it was read by a second AI reviewer, not a person), so it never reports 'met'. A check of an
+    older reader revision does not count."""
+    from .rap_documents import PARSER_REVISION
+    if not check:
+        return _criterion('2e', SPOTCHECK_SPEC, 'not_met', measure='approved page-cited extractions',
+                          value=approved_llm_extractions, target=30, note='No spot check of the RAP reader recorded yet.')
+    s = check['summary']
+    current = check.get('parser_revision') == PARSER_REVISION
+    passed = current and s['plans_checked'] >= 30 and s['accuracy'] is not None and s['accuracy'] >= .9
+    return _criterion('2e', SPOTCHECK_SPEC, 'owner_review' if passed else 'not_met',
+                      measure='stored rule-based values that match the plan text (correct / (correct + wrong))',
+                      value=s['accuracy'], target=0.9, rows=check.get('wrong', []),
+                      evidence=dict(checked_on=check.get('checked_on'), parser_revision=check.get('parser_revision'),
+                                    plans_checked=s['plans_checked'], fields_checked=s['fields_checked'],
+                                    correct=s['correct'], wrong=s['wrong'], unclear=s['unclear'], by_field=s['by_field'],
+                                    approved_llm_extractions=approved_llm_extractions),
+                      note=(check.get('method') if current else
+                            'The recorded spot check tested reader ' + str(check.get('parser_revision')) + ', not the '
+                            'current ' + PARSER_REVISION + '; repeat it.'))
 
 
 def _exists(conn, name):
@@ -213,9 +245,7 @@ def build_acceptance(engine, as_of):
         targets = _rows(conn, 'SELECT * FROM market.v_rap_targets LIMIT 25') if _exists(conn, 'market.v_rap_targets') else []
         score = _exists(conn, 'market.v_account_score')
         lanes = _rows(conn, '''SELECT lane, count(*) AS accounts FROM market.v_account_score GROUP BY lane''') if score else []
-    items.append(_criterion('2e', 'Extraction is spot-checked on 30 RAPs with at least 90% field accuracy', 'not_met',
-                            measure='approved page-cited extractions', value=approved, target=30,
-                            note='Needs a model provider key and a budget for the PDF extraction, then a 30-plan spot check.'))
+    items.append(rap_spotcheck_criterion(load_rap_spotcheck(), approved))
     items.append(_criterion('2e', 'v_rap_targets top 25 reviewed by me', 'owner_review' if targets else 'not_met', rows=targets,
                             note=None if targets else 'View not deployed yet'))
     items.append(_criterion('MVP', 'Every score shows its components (federal and private lanes ranked)',
