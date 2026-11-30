@@ -54,10 +54,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.analyse(wrapped)['commitments'][0]['deliverable'],self.analyse(AECOM_SPEND)['commitments'][0]['deliverable'])
 
     def test_membership_is_not_certification_and_cultural_training_not_employment(self):
-        rows=self.analyse('Investigate Supply Nation membership. October 2026 Regional Procurement Lead\n'
+        rows=self.analyse('Maintain our Supply Nation membership. October 2026 Regional Procurement Lead\n'
                           'Ensure 95% of all staff complete cultural learning. December 2026 Director, Talent')['commitments']
         self.assertEqual(rows[0]['category'],'supply_nation')
         self.assertEqual(rows[1]['category'],'other')
+        # rules-7 (1 Dec spot check): looking into membership is not a commitment to hold it.
+        for maybe in ('Investigate Supply Nation membership.', 'Continue to investigate Supply Nation membership.'):
+            self.assertEqual(R.category(maybe),'other')
 
     def test_money_and_counts(self):
         for money,expected in [('$2 million',2000000),('$1.5m',1500000),('$500,000',500000),('$2bn',2000000000),('$50k',50000)]:
@@ -445,14 +448,15 @@ class Fetch(unittest.TestCase):
         # op.execute() goes through text(): ':name' (e.g. a regex '(?:19') becomes a bind parameter.
         import importlib.util
         from sqlalchemy import text
-        path=Path(R.__file__).parent/'migrations'/'versions'/'026_rap_documents.py'
-        spec=importlib.util.spec_from_file_location('m026',path);module=importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module);captured=[]
-        with patch.object(module.op,'execute',side_effect=captured.append):
-            module.upgrade()
-        self.assertTrue(captured)
-        for sql in captured:
-            self.assertEqual(text(sql).compile().params,{})
+        for name in ('026_rap_documents.py','027_rap_findings_rules7.py'):
+            path=Path(R.__file__).parent/'migrations'/'versions'/name
+            spec=importlib.util.spec_from_file_location('m'+name[:3],path);module=importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module);captured=[]
+            with patch.object(module.op,'execute',side_effect=captured.append):
+                module.upgrade()
+            self.assertTrue(captured)
+            for sql in captured:
+                self.assertEqual(text(sql).compile().params,{},name)
 
     @unittest.skipIf(os.name=='nt','POSIX permissions')
     def test_shared_raw_folder_keeps_its_permissions(self):
@@ -541,6 +545,63 @@ class Fetch(unittest.TestCase):
         self.assertEqual(len(links),3);self.assertIn('2026',links[0]);self.assertTrue(all('docs.example.com.au' in u for u in links))
 
 
+class Rules7(unittest.TestCase):
+    """rap-rules-7: what the 1 Dec 2026 spot check of 30 plans found the reader missing (wording from real plans)."""
+
+    def test_numbers_in_words_per_cent_and_repeats(self):
+        self.assertEqual(R.numbers('Maintain commercial relationships with three First Nations businesses'),
+                         'Maintain commercial relationships with 3 First Nations businesses')
+        self.assertEqual(R.numbers('at least ten (10) suppliers'),'at least 10 suppliers')
+        self.assertEqual(R.numbers('three and a half per cent (3.5%) representation'),'3.5% representation')
+        self.assertEqual(R.numbers('from 5% percent to 8% percent of FTEs'),'from 5% to 8% of FTEs')
+        self.assertEqual(R.numbers('40 plus business partners'),'40 business partners')
+        self.assertEqual(R.numbers('a total value of 20 million dollars'),'a total value of $20 million')
+        self.assertEqual(R.numbers('10% (25) of FTE'),'10% (25) of FTE')      # a headcount in brackets stays
+
+    def test_counts_of_businesses_and_people(self):
+        for words,value,unit in [('Maintain commercial relationships with a minimum of ten Aboriginal and/or Torres Strait Islander businesses.',10,'businesses'),
+                                 ('Utilise the services of at least 15 First Nations-owned businesses per year.',15,'businesses'),
+                                 ('Enter into five new commercial relationships with Aboriginal and Torres Strait Islander organisations.',5,'relationships'),
+                                 ('Minimum of 10 internship placements offered per annum.',10,'placements'),
+                                 ('Increase First Nations staff from four employees in 2025 to six in 2028.',6,'employees')]:
+            self.assertIn(('count',Decimal(value),unit),R.targets(words),words)
+        rows=R.commitments([page('Maintain commercial relationships with a minimum of 12 First Nations businesses. June 2026 Procurement Lead')])
+        self.assertEqual((rows[0]['category'],rows[0]['target_value']),('supplier_relationships',Decimal(12)))
+
+    def test_growth_rates_thresholds_scholarships_and_totals(self):
+        self.assertEqual(R.targets('Our First Nations business spend will improve by 2% year on year.')[0],('percent',Decimal(2),'% growth'))
+        self.assertEqual(R.targets('Deliver 2.5% per year total procurement target for goods and services.')[0],('percent',Decimal('2.5'),'%'))
+        self.assertEqual(R.targets('Aim for over $500,000 per year in procurement from Supply Nation suppliers.')[0][:2],('money',Decimal(500000)))
+        self.assertEqual(R.targets('Maintain a minimum total procurement target of $5 million. This breaks down to $800,000 over the first'
+                                   ' 6 months and $2.2 million in the last 12 months.')[0][:2],('money',Decimal(5000000)))
+        self.assertNotEqual(R.category('Provide financial support for four university students of up to $8,000 per year through the'
+                                       ' undergraduate scholarship program.'),'procurement')
+
+    def test_categories_membership_strategy_and_employment_share(self):
+        self.assertEqual(R.category('Maintain annual memberships with business directories nationally, including Supply Nation.'),'supply_nation')
+        self.assertNotEqual(R.category('Continue to utilise Supply Nation members.'),'supply_nation')
+        for strategy in ('Conduct an annual review of procurement practices and policy.',
+                         'Continuously review and adapt Indigenous procurement opportunity plan and policy.'):
+            self.assertEqual(R.category(strategy),'procurement_strategy',strategy)
+        self.assertEqual(R.category('Increase Aboriginal and Torres Strait Islander representation across the organisation to 8%.'),'employment')
+        rows=R.commitments([page('80% of all new employees will complete the compulsory orientation module on cultural awareness. June 2026 HR\n'
+                                 'Increase Aboriginal and Torres Strait Islander employment within the organisation to 10%. June 2027 HR')])
+        self.assertEqual([(r['category'],r['target_value']) for r in rows],[('other',Decimal(80)),('employment',Decimal(10))])
+
+    def test_pages_the_old_reader_skipped(self):
+        # A table carried onto a page without its header, a garbled action number, and an undated target row.
+        pages=[page('Maintain Supply Nation membership. June 2026 Procurement Lead'),
+               'Ensure at least 3% procurement from Indigenous suppliers.\nJune 2026\nDecember 2027\nHead of Procurement\n'
+               '15�9 Increase the percentage of First Nations staff to 10 per cent of all staff.\nDecember\n2028\nHR Manager']
+        rows=R.commitments(pages)
+        found={(r['page'],r['category'],r['target_value']) for r in rows}
+        self.assertIn((2,'procurement',Decimal(3)),found)
+        self.assertIn((2,'employment',Decimal(10)),found)
+        anz=R.commitments([page('Spend $30 million with First Nations-owned businesses over the plan. 30-Sep-28 Head of Procurement\n'
+                                'Provide ten scholarships over the duration of this action plan. 30-Sep-28 Head of Strategy')])
+        self.assertEqual([r['timeline'] for r in anz],['30-Sep-28','30-Sep-28'])
+
+
 @unittest.skipUnless(os.getenv('ILLOURA_MARKET_TEST_DATABASE_URL'),'Disposable PostgreSQL test database not configured')
 class Database(unittest.TestCase):
     @classmethod
@@ -588,6 +649,34 @@ class Database(unittest.TestCase):
             self.assertTrue(target['approved_extraction']['has_procurement_target']['value'])
             self.assertEqual(target['approved_extraction_provenance']['source'],'rule_based_document_extraction')
             self.assertEqual(target['approved_extraction_provenance']['document_sha256'],sha)
+
+    def test_findings_view_rules7_counts_businesses_and_leaves_growth_rates_out(self):
+        from sqlalchemy import text
+        sha,key='7'*64,'rules7-view-fixture'
+        rows=[('supplier_relationships','count',10,'businesses','Maintain commercial relationships with 10 First Nations businesses.'),
+              ('procurement','percent',2,'% growth','Improve First Nations business spend by 2% year on year.'),
+              ('employment','percent',3,'% growth','Increase First Nations employee numbers by 3% each year.'),
+              ('employment','percent',4,'%','Increase First Nations employment to 4%.')]
+        try:
+            with self.db.begin() as conn:
+                conn.execute(text('''INSERT INTO market.rap_documents(sha256,record_key,organisation,source_url,pages,characters,
+                    rap_type_detected,period_detected,organisation_found,match_status,parser_revision,extracted_at)
+                    VALUES(:s,:k,'Example Org','https://example.invalid/rap.pdf',1,100,'Stretch','2025 - 2028',true,'matched',
+                    'rap-rules-7',now())'''),dict(s=sha,k=key))
+                for category,kind,value,unit,words in rows:
+                    conn.execute(text('''INSERT INTO market.rap_commitments(document_sha256,record_key,category,deliverable,
+                        target_kind,target_value,target_unit,page,quote) VALUES(:s,:k,:c,:d,:kind,:v,:u,1,:d)'''),
+                        dict(s=sha,k=key,c=category,d=words,kind=kind,v=value,u=unit))
+            with self.db.connect() as conn:
+                f=conn.execute(text('SELECT * FROM market.current_rap_document_findings WHERE record_key=:k'),dict(k=key)).mappings().one()
+            self.assertTrue(f['has_procurement_target'])                # a number of businesses is a procurement target
+            self.assertEqual(f['supplier_relationships_target'],10)
+            self.assertIsNone(f['procurement_spend_percent'])           # 2% growth is not a share of spend
+            self.assertEqual(f['employment_target_percent'],4)          # 3% growth is not a share of staff
+        finally:
+            with self.db.begin() as conn:
+                conn.execute(text('DELETE FROM market.rap_commitments WHERE document_sha256=:s'),dict(s=sha))
+                conn.execute(text('DELETE FROM market.rap_documents WHERE sha256=:s'),dict(s=sha))
 
 
 if __name__=='__main__':unittest.main()
