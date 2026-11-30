@@ -63,6 +63,21 @@ class DirectoryRoleTests(unittest.TestCase):
         # Policy work about Indigenous people is not a workforce function.
         self.assertEqual(D.functions('Assistant Secretary', 'First Nations People Policy Branch', 'directory_role', 'unit'), [])
 
+    def test_heads_listed_in_an_executive_unit_and_other_head_titles(self):
+        head = ['agency_head']
+        # 19 Nov file: these agencies put their head in an executive or head-office unit.
+        self.assertEqual(D.functions('Managing Director', 'Executive', 'directory_role', 'unit'), head)
+        self.assertEqual(D.functions('Chief Executive Officer', 'Head Office', 'directory_role', 'unit'), head)
+        self.assertEqual(D.functions('Governor', 'Executive, Reserve Bank of Australia', 'directory_role', 'unit'), head)
+        self.assertEqual(D.functions('Acting Coordinator-General', 'National Emergency Management Agency', 'directory_role',
+                                     'body'), head)
+        # Deputies, corporate secretaries, chairs and heads named in ordinary units are not agency heads.
+        for title, unit in (('Deputy Governor', 'Executive'), ('Secretary', 'Executive'), ('Chair', 'Head Office'),
+                            ('Corporate Secretary', 'Head Office'), ('Chief Executive Officer', 'Policy Branch'),
+                            ('Deputy Coordinator-General, Recovery', 'Executive')):
+            self.assertEqual(D.functions(title, unit, 'directory_role', 'unit'), [], (title, unit))
+        self.assertEqual(D.functions('Governor-General', 'Office of the Governor-General', 'directory_role', 'body'), [])
+
     def test_parse_keeps_only_senior_function_roles_and_no_contact_data(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'export.xml'

@@ -16,7 +16,7 @@ from sqlalchemy import text
 from .ingest import file_hash, verified_resource
 from .parsers import SourceError
 
-PARSER_REVISION = '1'
+PARSER_REVISION = '2'
 ROLE_TYPES = ('directory_role', 'single_executive_role')
 BODY_TYPES = {'organisation': 'body', 'other_entities': 'body', 'board': 'body', 'portfolio': 'portfolio',
               'directory_sub_structure': 'unit'}
@@ -38,15 +38,24 @@ PATTERNS = {
                               r'|commercial (?:services|management|division|branch|group|operations|and procurement))\b', re.I),
 }
 HEAD = re.compile(r'^(?:acting )?(?:secretary|chief executive(?: officer)?|ceo|director[- ]general|commissioner'
-                  r'|chief commissioner|administrator|agency head|head of agency|managing director|chief executive and)\b',
-                  re.I)
+                  r'|chief commissioner|administrator|agency head|head of agency|managing director|chief executive and'
+                  r'|governor(?![- ]general)|coordinator[- ]general)\b', re.I)
+# Some agencies list their head inside an executive or head-office unit instead of on the agency itself (19 Nov
+# file: Tourism Australia, AMSA, Reserve Bank). In such a unit "Secretary" is usually the corporate secretary, so the
+# head titles accepted there leave it (and "Administrator") out.
+EXECUTIVE_UNIT = re.compile(r"^(?:the )?(?:executive\b|head office\b|(?:chief executive|ceo)(?:'?s)? office\b"
+                            r'|office of the (?:chief executive|ceo|managing director|director[- ]general|commissioner'
+                            r'|governor|coordinator[- ]general)\b)', re.I)
+UNIT_HEAD = re.compile(r'^(?:acting )?(?:chief executive(?: officer)?|ceo|director[- ]general|commissioner|chief commissioner'
+                       r'|managing director|governor(?![- ]general)|coordinator[- ]general|agency head|head of agency)\b', re.I)
 
 
 def functions(role_title, unit_title, role_type, belongs_kind):
     """Which spec functions a role covers, from its own title and its unit's title; [] means not stored."""
     found = {name for name, pattern in PATTERNS.items()
              if pattern.search(role_title or '') or pattern.search(unit_title or '')}
-    if role_type == 'single_executive_role' or (belongs_kind == 'body' and HEAD.search(role_title or '')):
+    if (role_type == 'single_executive_role' or (belongs_kind == 'body' and HEAD.search(role_title or ''))
+            or (belongs_kind == 'unit' and EXECUTIVE_UNIT.search(unit_title or '') and UNIT_HEAD.search(role_title or ''))):
         found.add('agency_head')
     return sorted(found)
 

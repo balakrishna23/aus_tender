@@ -340,4 +340,92 @@ class RapReviewTests(unittest.TestCase):
             self.assertEqual(import_research(engine,path)['status'],'unchanged')
 
 
+class RapNameMatchingTests(unittest.TestCase):
+    """RAP directory names to candidate ABNs (spec 2e: at least 90% of RAP holders matched to an ABN)."""
+
+    def spellings(self,name):
+        from market_intelligence.research import rap_name_variants
+        return {basis:value for basis,value in reversed(rap_name_variants(name))}
+
+    def test_directory_spellings_become_register_spellings(self):
+        from market_intelligence.research import rap_name_variants
+        self.assertEqual(rap_name_variants('Australian Taxation Office (ATO)')[0],('without_brackets','Australian Taxation Office'))
+        self.assertEqual(self.spellings('CSIRO Commonwealth Scientific and Industrial Research Organisation')['without_leading_acronym'],
+                         'Commonwealth Scientific and Industrial Research Organisation')
+        self.assertIn('National Indigenous Australians Agency',
+                      [v for _,v in rap_name_variants("National Indigenous Australian's Agency (NIAA)")])
+        self.assertIn('Brisbane North PHN',[v for _,v in rap_name_variants('Brisbane North Primary Health Network (BNPHN)')])
+        self.assertIn('Tennis New South Wales',[v for _,v in rap_name_variants('Tennis NSW')])
+        self.assertIn('Fire and Rescue NSW',[v for _,v in rap_name_variants('Fire and Rescue New South Wales (FRNSW)')])
+        self.assertEqual(self.spellings('WA Department of Communities')['without_state_tag'],'Department of Communities')
+        self.assertEqual(self.spellings('GenWest (formerly Women\'s Health West)')['bracket_alias'],"Women's Health West")
+        # The bracket alias is another name, so every spelling of the published name is tried first.
+        self.assertEqual(rap_name_variants('Norman Disney & Young (NDY Management Pty Ltd)')[-1][0],'bracket_alias')
+
+    def test_too_short_leftovers_are_never_tried(self):
+        from market_intelligence.research import rap_name_variants
+        for name,short in (('MCM (formerly Melbourne City Mission)','MCM'),('Y Australia','Y'),('BP Australia','BP'),
+                           ('SMEC Group','SMEC')):
+            self.assertNotIn(short,[v for _,v in rap_name_variants(name)],name)
+        self.assertIn('Melbourne City Mission',[v for _,v in rap_name_variants('MCM (formerly Melbourne City Mission)')])
+
+    def test_candidates_exact_first_then_variants_then_contract_names(self):
+        from market_intelligence.research import rap_candidate_abns,rap_name_variants
+        names={'australian taxation office':{'51824753556'},'department of communities':{'1','2','3'},
+               'mental health commission':{'4','5'}}
+        legal_names={'acme':{'6'}}
+        states={'1':'WA','2':'TAS','3':'QLD','4':'WA','5':'NSW'}
+        def find(name,parties=None):
+            return rap_candidate_abns(name,rap_name_variants(name),names,legal_names,parties or {},{},states)
+        self.assertEqual(find('australian taxation office'),({'51824753556'},'register_exact_name'))
+        self.assertEqual(find('Acme Pty Ltd'),({'6'},'register_name_without_legal_form'))
+        self.assertEqual(find('Australian Taxation Office (ATO)'),({'51824753556'},'register_name_variant:without_brackets'))
+        # A state tag keeps that state's entity when the register has several.
+        self.assertEqual(find('WA Department of Communities'),({'1'},'register_name_variant:without_state_tag'))
+        self.assertEqual(find('WA Mental Health Commission'),({'4'},'register_name_variant:without_state_tag'))
+        # Exact AusTender buyer/supplier names are the last resort.
+        self.assertEqual(find("Department of Veterans' Affairs",{'department of veterans affairs':{'23964290824'}}),
+                         ({'23964290824'},'contract_party_name'))
+        self.assertEqual(find('Nothing Like It Anywhere'),(set(),None))
+
+    def test_build_rap_reads_supplier_totals_and_party_names_from_one_contract_scan(self):
+        from datetime import date
+        from market_intelligence.research import build_rap
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);collection(root);bundle=load_collection(root)
+            bundle['records'][0]['organisation']="Department of Veterans' Affairs"
+            bundle['records'][1]['organisation']='Example Supplies (ES)'
+            rows=[dict(payload=row,snapshot_id='fixture',provenance={}) for row in bundle['records']]
+            def scan(**r):return dict(dict(supplier_abn=None,supplier=None,buyer_abn=None,buyer=None,contracts=0,
+                                           original_award_value=None),**r)
+            contract_rows=[scan(grouping_set=4,buyer_abn='23964290824',buyer="Department of Veterans' Affairs"),
+                           scan(grouping_set=3,supplier_abn='51824753556',supplier='Example Supplies'),
+                           scan(grouping_set=7,supplier_abn='51824753556',contracts=2,original_award_value=150000),
+                           scan(grouping_set=7,contracts=5)]   # rows without a supplier ABN are not a supplier
+            engine=MagicMock();conn=engine.connect.return_value.execution_options.return_value.__enter__.return_value
+            results=[MagicMock() for _ in range(6)]
+            results[0].mappings.return_value=rows
+            results[1].__iter__.return_value=iter([])
+            results[2].mappings.return_value=contract_rows
+            results[3].mappings.return_value=[]
+            results[4].mappings.return_value=[]
+            results[5].scalar.return_value=None
+            conn.execute.side_effect=results
+            report=build_rap(engine,date(2026,11,20))
+        by_name={r['organisation']:r for r in report['targets']}
+        dva=by_name["Department of Veterans' Affairs"]
+        self.assertEqual((dva['candidate_abns'],dva['entity_match_basis']),(['23964290824'],'contract_party_name'))
+        supplier=by_name['Example Supplies (ES)']
+        self.assertEqual((supplier['candidate_abns'],supplier['entity_match_basis']),
+                         (['51824753556'],'contract_party_name:without_brackets'))
+        self.assertEqual(supplier['candidate_supplier_context'],
+                         [dict(abn='51824753556',supplier_abn='51824753556',contracts=2,original_award_value=150000)])
+
+    def test_vague_variants_with_many_registered_holders_are_skipped(self):
+        from market_intelligence.research import rap_candidate_abns,rap_name_variants
+        names={'neighbourhood watch':{str(n) for n in range(10)}}
+        found=rap_candidate_abns('Neighbourhood Watch NT',rap_name_variants('Neighbourhood Watch NT'),names,{},{},{},{})
+        self.assertEqual(found,(set(),None))
+
+
 if __name__=='__main__':unittest.main()
