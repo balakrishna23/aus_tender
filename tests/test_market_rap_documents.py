@@ -602,6 +602,85 @@ class Rules7(unittest.TestCase):
         self.assertEqual([r['timeline'] for r in anz],['30-Sep-28','30-Sep-28'])
 
 
+class Rules8(unittest.TestCase):
+    """rap-rules-8: what the blind check of plans 31-60 (1 Dec 2026) found rules-7 missing (wording from real plans)."""
+
+    def found(self,rows):
+        return {(r['category'],r['target_kind'],r['target_value']) for r in rows}
+
+    def test_split_letters_dash_bullets_and_mid_line_bullets(self):
+        lines=R.repair_lines(['—','R','eview and adapt Indigenous Procurement Strategy for continuous improvement. R','eview in March 2027',
+                              '10. I mprove Aboriginal employment outcomes.','J','une 2029 Executive Leadership Team',
+                              'improved economic, • Maintain commercial relationships with June 2026 GM Investment',
+                              'T','wo (2) Executive Leadership Members'])
+        self.assertEqual(lines,['• Review and adapt Indigenous Procurement Strategy for continuous improvement.','Review in March 2027',
+                                '10. Improve Aboriginal employment outcomes.','June 2029 Executive Leadership Team','improved economic,',
+                                '• Maintain commercial relationships with June 2026 GM Investment','T','wo (2) Executive Leadership Members'])
+        # Tourism Australia: a lone number after "with" is not an action number.
+        rows=R.commitments([page('—\nM\naintain commercial relationships with\n20\nFirst Nations\nbusinesses. June 2029 Executive General Manager')])
+        self.assertIn(('supplier_relationships','count',Decimal(20)),self.found(rows))
+
+    def test_letter_coded_actions_header_and_period(self):
+        bhp=('Our 2023–2027 RAP commitments and targets continued\nRAP commitment Target Timeline BHP responsible team/s\n'
+             'ED1. Increase Indigenous representation to 9.7 per cent of our total Australian workforce by 30 June 2027.\n'
+             '30 June 2027 Human Resources\n'
+             'ED6. Achieve A$1.5 billion spend with Traditional Owner and Indigenous businesses in aggregate across\n'
+             'all Australian assets through strategic and sustainable initiatives.\n30 June 2027 Indigenous Procurement')
+        found=self.found(R.commitments([bhp]))
+        self.assertIn(('employment','percent',Decimal('9.7')),found)
+        self.assertIn(('procurement','money',Decimal(1500000000)),found)
+        period=R.detect_period(['Reconciliation Action Plan 1 July 2023 – 30 June 2027'])
+        self.assertEqual(period,'July 2023 – 30 June 2027')
+        self.assertEqual(R.years(period),set(range(2023,2028)))
+        self.assertEqual(R.years('2025-28'),set(range(2025,2029)))
+
+    def test_month_cadence_timeline_contracts_and_dates_inside_the_sentence(self):
+        rows=R.commitments([page('• Annual procurement from Aboriginal and Torres Strait Islander businesses is\n'
+                                 '10 new contracts awarded and/or $30M spend per annum.\nJune (annually) CFO Finance & Corporate Services')])
+        self.assertEqual(rows[0]['timeline'],'June (annually)')
+        self.assertEqual(self.found(rows),{('procurement','money',Decimal(30000000)),('procurement','count',Decimal(10))})
+        rows=R.commitments([page('Increase the proportion of addressable spend from First Nations owned businesses to at least 3% by\n'
+                                 '30 June 2029\nwhich equals $650,000. June 2029 Executive General Manager, Corporate Services')])
+        self.assertEqual(rows[0]['timeline'],'June 2029')
+        self.assertIn(('procurement','money',Decimal(650000)),self.found(rows))
+        rows=R.commitments([page('Display Acknowledgement of Country plaques in our main facilities. Jul 2025 to Jun 2028 Facilities Manager')])
+        self.assertEqual(rows[0]['deliverable'],'Display Acknowledgement of Country plaques in our main facilities.')
+
+    def test_yearly_steps_lead_ins_and_adverbs(self):
+        rows=R.commitments([page('Increase overall addressable spend annually with Aboriginal and Torres Strait Islander businesses\n'
+                                 'from 0.13% to at least\n0.25% in 2025\n0.50% in 2026\n0.75% in 2027\nJune 2027 Procurement')])
+        self.assertIn(('procurement','percent',Decimal('0.75')),self.found(rows))
+        rows=R.commitments([page('Target for Aboriginal and Torres Strait Islander\nemployment:\n• 2025 target is 5.6% (Stretch target 6.3%)\n'
+                                 '• 2026 target is 6% (Stretch target 7%).\nAugust 2024, 2025, 2026 Project Manager Indigenous')])
+        self.assertIn(('employment','percent',Decimal(6)),self.found(rows))
+        rows=R.commitments([page('Annually review and implement the Aboriginal and Torres Strait Islander procurement strategy. March 2026 CFO')])
+        self.assertEqual(rows[0]['category'],'procurement_strategy')
+
+    def test_numbers_units_and_thresholds(self):
+        for words,value,unit in [('Maintain commercial relationships with a minimum of [5] Aboriginal and/or Torres Strait Islander businesses.',5,'businesses'),
+                                 ('Support a diverse range of First Nations suppliers (minimum 5)',5,'suppliers'),
+                                 ('Increase First Nations staff to 39 (15%).',39,'staff'),
+                                 ('Map professional areas and provide the opportunity for one traineeship.',1,'traineeship'),
+                                 ('Identify and maintain commercial relationships with at least four existing Aboriginal and/or Torres Strait Islander businesses.',4,'businesses'),
+                                 ('Provide at least 10 employment opportunities for First Nations Peoples at AMP.',10,'employment opportunities')]:
+            self.assertIn(('count',Decimal(value),unit),R.targets(words),words)
+        self.assertEqual(R.targets('Our existing procurement policy supports a certificate of exemption for spends of up to $20k.'),[('none',None,None)])
+        self.assertIn(('money',Decimal(30000000),'AUD'),R.targets('This equates to an increase in our spend with approx. 30+ mil annually.'))
+        self.assertNotIn('count',[t[0] for t in R.targets('Hold events in 2025 for staff.')])   # a year is not a count
+
+    def test_categories(self):
+        self.assertNotEqual(R.category('Annually review potential for Supply Nation membership based on expenditure.'),'supply_nation')
+        self.assertEqual(R.category('Remain an active supporter of Supply Nation through financial membership.'),'supply_nation')
+        self.assertEqual(R.category('Review and develop procedures for implementing the Procurement Guidelines regarding First Nations'
+                                    ' and Social Procurement.'),'procurement_strategy')
+        sbs='Achieve a minimum of 10% Aboriginal and Torres Strait Islander representation each year on the Emerging Leaders and Accelerated Development programs.'
+        self.assertEqual(R.target_category(R.category(sbs),sbs,'percent','%'),'other')
+        amp='Partner with Eora TAFE to co-design and deliver pre-employment programs for 20 First Nations Peoples to enter the workforce.'
+        self.assertEqual(R.target_category(R.category(amp),amp,'count','peoples'),'other')
+        hire='Recruit 5 Aboriginal and Torres Strait Islander trainees each year.'
+        self.assertEqual(R.target_category(R.category(hire),hire,'count','trainees'),'employment')
+
+
 @unittest.skipUnless(os.getenv('ILLOURA_MARKET_TEST_DATABASE_URL'),'Disposable PostgreSQL test database not configured')
 class Database(unittest.TestCase):
     @classmethod
