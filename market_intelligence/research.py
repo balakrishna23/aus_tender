@@ -109,39 +109,141 @@ def period_range(value):
     return (start,end) if start<=end else (None,None)
 
 
+STATE_TAG=r'(?:nsw|wa|sa|qld|vic|tas|nt|act)'
+STATE_NAMES={'nsw':'New South Wales','wa':'Western Australia','sa':'South Australia','qld':'Queensland','vic':'Victoria',
+             'tas':'Tasmania','nt':'Northern Territory','act':'Australian Capital Territory'}
+MAX_VARIANT_CANDIDATES=3
+
+
+def _specific(text_):
+    """A variant must still name something: two words, or one word of at least five letters ('MCM', 'BP', 'Y' are not)."""
+    tokens=name_key(text_).split()
+    return len(tokens)>=2 or (len(tokens)==1 and len(tokens[0])>=5)
+
+
+def _without_state_tag(value):
+    s=re.sub(r'(?i)^'+STATE_TAG+r'\s+|\s+'+STATE_TAG+r'$','',value).strip()
+    return s if len(s.split())>=2 else None
+
+
+def _leading_acronym_dropped(value):
+    found=re.fullmatch(r'[A-Z][A-Z&]{2,}\s+([^\s()]+(?:\s+[^\s()]+){2,})',value)
+    return found[1] if found else None
+
+
+VARIANT_STEPS=(
+    ('without_brackets',lambda t:' '.join(re.sub(r'\([^()]*\)',' ',t).split())),
+    ('without_leading_acronym',_leading_acronym_dropped),
+    ('ampersand_as_and',lambda t:re.sub(r'\s*[&+]\s*',' and ',t)),
+    ('and_as_ampersand',lambda t:re.sub(r'(?i)\s+and\s+',' & ',t)),
+    ('without_apostrophes',lambda t:re.sub(r"['’`]",'',t)),
+    ('primary_health_network_as_phn',lambda t:re.sub(r'(?i)\bprimary health network\b','PHN',t)),
+    ('state_spelled_out',lambda t:re.sub(r'(?i)(?<![\w-])('+STATE_TAG+r')$',lambda m:STATE_NAMES[m[1].lower()],t)),
+    ('state_abbreviated',lambda t:re.sub(r'(?i)\b(new south wales|western australia|south australia|northern territory)\b',
+                                         lambda m:{v.lower():k.upper() for k,v in STATE_NAMES.items()}[m[1].lower()],t)),
+    ('without_state_tag',_without_state_tag),
+    ('without_group_or_country',lambda t:re.sub(r'(?i)\s+(?:group|australia|anz|australia (?:and|&) new zealand|aust)$','',t)),
+)
+
+
+def rap_name_variants(name):
+    """Other spellings of a published RAP holder name, most literal first, as (basis, text).
+
+    The RAP directory writes names its own way ('Australian Taxation Office (ATO)', 'WA Department of Communities',
+    'Fire & Emergency'), while the registers hold the legal or business name. Each step applies to the name and to
+    every earlier variant; a variant must still be specific (see _specific)."""
+    out=[('as_published',name)];seen={name_key(name)}
+    for inner in re.findall(r'\(([^()]*)\)',name):
+        inner=re.sub(r'(?i)^(?:formerly|previously|fmr|prev\.?|was|t/a|trading as)\s+','',inner.strip())
+        if len(inner.split())>=2 and name_key(inner) not in seen:
+            seen.add(name_key(inner));out.append(('bracket_alias',inner))
+    for basis,step in VARIANT_STEPS:
+        for _,value in list(out):
+            changed=step(value)
+            if changed and name_key(changed) and name_key(changed) not in seen:
+                seen.add(name_key(changed));out.append((basis,changed))
+    # The bracket alias is a different name, so it ranks after the literal variants of the published one.
+    out=[v for v in out[1:] if _specific(v[1])]
+    return [v for v in out if v[0]!='bracket_alias']+[v for v in out if v[0]=='bracket_alias']
+
+
+def name_state(name):
+    found=re.search(r'(?i)(?:^|[\s(])('+STATE_TAG+r')(?:$|[\s)])',name)
+    return found[1].upper() if found else None
+
+
+def rap_candidate_abns(name,variants,names,legal_names,parties,party_legal,abn_state):
+    """Candidate ABNs and how they were found: the exact or legal-form-free register name first (as before), then
+    register name variants, then the exact names AusTender publishes for contract buyers and suppliers. A variant
+    or contract name that fits more than MAX_VARIANT_CANDIDATES ABNs is too vague and is skipped; a state tag in the
+    name keeps the entities registered in that state when that leaves any."""
+    abns=set(names.get(name_key(name),set()))
+    if abns:return abns,'register_exact_name'
+    if legal_key(name):
+        abns=set(legal_names.get(legal_key(name),set()))
+        if abns:return abns,'register_name_without_legal_form'
+    state=name_state(name)
+
+    def narrowed(found):
+        if state and len(found)>1:
+            local={a for a in found if abn_state.get(a)==state}
+            return local or found
+        return found
+    for basis,value in variants:
+        found=narrowed(set(names.get(name_key(value)) or legal_names.get(legal_key(value)) or ()))
+        if 0<len(found)<=MAX_VARIANT_CANDIDATES:return found,'register_name_variant:'+basis
+    for basis,value in [('as_published',name)]+list(variants):
+        found=narrowed(set(parties.get(name_key(value)) or party_legal.get(legal_key(value)) or ()))
+        if 0<len(found)<=MAX_VARIANT_CANDIDATES:
+            return found,'contract_party_name' if basis=='as_published' else 'contract_party_name:'+basis
+    return set(),None
+
+
 def build_rap(engine,as_of):
     with engine.connect().execution_options(isolation_level='REPEATABLE READ') as conn,conn.begin():
         records=[dict(r) for r in conn.execute(text("SELECT * FROM market.current_research WHERE source='rap_directory' AND provenance->'rap_privacy_review'->>'contains_personal_data'='false'")).mappings()]
         # A matching legal name only proposes a candidate ABN. It never establishes the scope of a group RAP.
         # Look up only the plans' own names (registered, trading or legal-form-stripped): the national
         # registers hold millions of rows and must never be read whole.
-        wanted=dict(keys=sorted({name_key(r['payload']['organisation']) for r in records}-{''}),
-                    legal=sorted({legal_key(r['payload']['organisation']) for r in records}-{''}))
-        names={};legal_names={}
-        for r in conn.execute(text('''SELECT DISTINCT e.abn,e.name_key,e.legal_key FROM market.current_register_entities e
+        variants={r['payload']['organisation']:rap_name_variants(r['payload']['organisation']) for r in records}
+        spellings=list(variants)+[v for found in variants.values() for _,v in found]
+        wanted=dict(keys=sorted({name_key(v) for v in spellings}-{''}),legal=sorted({legal_key(v) for v in spellings}-{''}))
+        names={};legal_names={};abn_state={}
+        for r in conn.execute(text('''SELECT DISTINCT e.abn,e.name_key,e.legal_key,e.state FROM market.current_register_entities e
                 WHERE NOT e.is_individual AND e.abn IS NOT NULL AND (e.name_key=ANY(:keys) OR e.legal_key=ANY(:legal))
-            UNION SELECT DISTINCT e.abn,n.name_key,n.legal_key FROM market.register_names n
+            UNION SELECT DISTINCT e.abn,n.name_key,n.legal_key,e.state FROM market.register_names n
                 JOIN market.current_register_entities e ON e.snapshot_id=n.snapshot_id AND e.record_id=n.record_id
                 WHERE NOT e.is_individual AND e.abn IS NOT NULL AND (n.name_key=ANY(:keys) OR n.legal_key=ANY(:legal))'''),wanted):
             if r.name_key:names.setdefault(r.name_key,set()).add(r.abn)
             if r.legal_key:legal_names.setdefault(r.legal_key,set()).add(r.abn)
-        contracts={r['supplier_abn']:dict(r) for r in conn.execute(text('''SELECT supplier_abn,count(*) AS contracts,sum(original_value) AS original_award_value
-            FROM market.current_analytical_contracts WHERE supplier_abn IS NOT NULL GROUP BY supplier_abn''')).mappings()}
+            if r.state:abn_state[r.abn]=r.state.upper()
+        # One scan of the contracts (about a minute on production) gives each supplier's totals and the exact buyer and
+        # supplier names AusTender publishes with their ABNs (grouping sets 7, 3 and 4).
+        contracts={};parties={};party_legal={};keyset=set(wanted['keys']);legalset=set(wanted['legal'])
+        for r in conn.execute(text('''SELECT supplier_abn,supplier,buyer_abn,buyer,count(*) AS contracts,
+                sum(original_value) AS original_award_value,GROUPING(supplier,buyer_abn,buyer) AS grouping_set
+            FROM market.current_analytical_contracts WHERE supplier_abn IS NOT NULL OR buyer_abn IS NOT NULL
+            GROUP BY GROUPING SETS ((supplier_abn),(supplier_abn,supplier),(buyer_abn,buyer))''')).mappings():
+            if r['grouping_set']==7:
+                if r['supplier_abn']:
+                    contracts[r['supplier_abn']]=dict(supplier_abn=r['supplier_abn'],contracts=r['contracts'],
+                                                      original_award_value=r['original_award_value'])
+                continue
+            party,abn=(r['supplier'],r['supplier_abn']) if r['grouping_set']==3 else (r['buyer'],r['buyer_abn'])
+            if party and abn and (name_key(party) in keyset or legal_key(party) in legalset):
+                parties.setdefault(name_key(party),set()).add(abn);party_legal.setdefault(legal_key(party),set()).add(abn)
         approved={r['document_sha256']:dict(r) for r in conn.execute(text('SELECT * FROM market.current_approved_rap_extractions')).mappings()}
         document_findings={r['record_key']:dict(r) for r in conn.execute(text('SELECT * FROM market.current_rap_document_findings')).mappings()}
         certification=conn.execute(text("SELECT value FROM market.illoura_profile WHERE key='supply_nation_status'")).scalar()
     directory=records
     out=[]
     for row in directory:
-        p=row['payload'];start,end=period_range(p['period_as_published']);key=name_key(p['organisation'])
+        p=row['payload'];start,end=period_range(p['period_as_published'])
         # Legacy manual commitments lack an accountable exact-document approval event.
         # Keep them out of reports; only the reviewed extraction view supplies findings.
         same=[]
-        abns=set(names.get(key,set()))
-        match_basis='register_exact_name' if abns else None
-        if not abns and legal_key(p['organisation']):
-            abns=set(legal_names.get(legal_key(p['organisation']),set()))
-            match_basis='register_name_without_legal_form' if abns else None
+        abns,match_basis=rap_candidate_abns(p['organisation'],variants[p['organisation']],names,legal_names,
+                                            parties,party_legal,abn_state)
         active=bool(start and start<=as_of<=end)
         renewing=bool(active and (end-as_of).days<=365)
         proposed=[dict(abn=a,**contracts[a]) for a in sorted(abns) if a in contracts]
