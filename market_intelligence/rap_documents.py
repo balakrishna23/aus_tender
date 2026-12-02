@@ -27,7 +27,7 @@ def text(sql):
     return sql_text(sql)
 
 
-PARSER_REVISION = 'rap-rules-10'
+PARSER_REVISION = 'rap-rules-11'
 USER_AGENT = 'IllouraResearchBot/1.0 (internal research; respects robots.txt)'
 MAX_BYTES = 150 * 1024 * 1024   # artwork-heavy plans exceed 40 MB (City of Fremantle)
 BLOCKED_HOST = 'reconciliation.my.salesforce.com'
@@ -119,6 +119,18 @@ def scanned(texts):
     return bool(texts) and sum(len(t) < 40 for t in texts) * 2 >= len(texts) and sum(map(len, texts)) < 120 * len(texts)
 
 
+PLAIN_LETTERS = frozenset('abcdefghijklmnopqrstuvwxyzéèêëáàâäíìîïóòôöúùûüç')
+
+
+def garbled(text):
+    """Rules-11. A page whose font maps glyphs to the wrong characters ("ĺıñūëť" for "conduct", YFS): most of its letters
+    fall outside the Latin alphabet, or are control characters. Such pages are read by OCR like scanned ones."""
+    letters = [c for c in text if c.isalpha() or ('\x00' < c < ' ' and c not in '\n\r\t') or '\x7f' <= c <= '\x9f']
+    if len(letters) < 200:
+        return False
+    return sum(c.lower() not in PLAIN_LETTERS for c in letters) >= 0.3 * len(letters)
+
+
 def pdf_page_count(pdf_path, run=None):
     run = run or subprocess.run   # looked up at call time (a default bound at definition ignores patches)
     out = run(['pdfinfo', str(pdf_path)], capture_output=True, text=True, timeout=OCR_STEP_TIMEOUT).stdout
@@ -180,11 +192,20 @@ def page_texts(pdf_path, ocr=True):
         if not (ocr and ocr_tools()):
             raise
         return ocr_texts(pdf_path)
-    if ocr and scanned(texts) and ocr_tools():
+    # Rules-11: pages with a garbled text layer are blanked so OCR reads them too; the other pages keep their text.
+    flagged = [garbled(t) for t in texts]
+    if ocr and (scanned(texts) or any(flagged)) and ocr_tools():
         try:
-            return ocr_texts(pdf_path, texts)
+            read = ocr_texts(pdf_path, ['' if g else t for g, t in zip(flagged, texts)])
         except Exception:
             return texts
+        # OCR does not always read a styled table header, but a garbled page's text layer can still carry it in plain
+        # letters ("Action Deliverable Timeline Responsibility", YFS): keep it, so the page is read as an action table.
+        for i, g in enumerate(flagged):
+            header = g and next((l for l in texts[i].splitlines() if TABLE_HEADER.search(l)), None)
+            if header and not TABLE_HEADER.search(read[i]):
+                read[i] = header + '\n' + read[i]
+        return read
     return texts
 
 

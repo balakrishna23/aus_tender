@@ -154,6 +154,40 @@ class Rules(unittest.TestCase):
             self.assertEqual(R.page_texts('scan.pdf')[0], '')
         self.assertFalse(R.scanned(['A real text page with more than forty characters in it.'] * 3))
 
+    def test_garbled_text_layers_are_read_with_ocr(self):
+        # Rules-11, YFS: the font maps glyphs to other characters ("Review and update" -> "\x88øžĕøs\x02Ñıñ\x02ūŔñÑťø").
+        cipher = ('\x88øžĕøs\x02Ñıñ\x02ūŔñÑťø\x02\x03êĺŗĕČĕıÑĩ\x02Ñıñ\x02\x96ĺŗŗøŜ\x02\x8dťŗÑĕť\x02HŜĩÑıñøŗ\x02'
+                  'Ŕŗĺëūŗøİøıť\x02ŜťŗÑťøČƅ\n') * 6
+        plain = 'Review and update the Aboriginal and Torres Strait Islander procurement strategy each year. ' * 4
+        self.assertTrue(R.garbled('Action Deliverable Timeline Responsibility\n' + cipher))
+        self.assertFalse(R.garbled(plain))
+        self.assertFalse(R.garbled('Café résumé naïve. ' * 20))
+        self.assertFalse(R.garbled('ĺıñūëť'))   # too little text to judge
+
+        class Page:
+            def __init__(self, text): self.text = text
+            def extract_text(self): return self.text
+        calls = []
+
+        def run(cmd, **kwargs):
+            calls.append(cmd[0])
+            return MagicMock(stdout='Review and update procurement strategy' if cmd[0] == 'tesseract' else '')
+        reader = MagicMock(pages=[Page(plain), Page(cipher), Page(plain)])
+        with patch('pypdf.PdfReader', return_value=reader), patch.object(R, 'ocr_tools', return_value=True), \
+                patch.object(R.subprocess, 'run', side_effect=run):
+            texts = R.page_texts('yfs.pdf')
+        self.assertEqual(texts[1], 'Review and update procurement strategy')
+        self.assertTrue(texts[0].startswith('Review and update the Aboriginal'))   # readable pages keep their text
+        self.assertEqual(calls, ['pdftoppm', 'tesseract'])
+        with patch('pypdf.PdfReader', return_value=reader), patch.object(R, 'ocr_tools', return_value=False):
+            self.assertTrue(R.garbled(R.page_texts('yfs.pdf')[1]))   # without the tools the text layer is kept
+        # The plain-letter table header of a garbled page is kept when OCR does not read it, so the page is a table.
+        reader = MagicMock(pages=[Page(plain), Page('Action Deliverable Timeline Responsibility\n' + cipher)])
+        with patch('pypdf.PdfReader', return_value=reader), patch.object(R, 'ocr_tools', return_value=True), \
+                patch.object(R.subprocess, 'run', side_effect=run):
+            texts = R.page_texts('yfs.pdf')
+        self.assertEqual(texts[1], 'Action Deliverable Timeline Responsibility\nReview and update procurement strategy')
+
     def test_damaged_files_poppler_refuses_are_rewritten_once_then_read(self):
         rendered = []
 
