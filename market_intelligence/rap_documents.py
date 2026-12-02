@@ -27,7 +27,7 @@ def text(sql):
     return sql_text(sql)
 
 
-PARSER_REVISION = 'rap-rules-9'
+PARSER_REVISION = 'rap-rules-10'
 USER_AGENT = 'IllouraResearchBot/1.0 (internal research; respects robots.txt)'
 MAX_BYTES = 150 * 1024 * 1024   # artwork-heavy plans exceed 40 MB (City of Fremantle)
 BLOCKED_HOST = 'reconciliation.my.salesforce.com'
@@ -47,15 +47,15 @@ MONTH_CADENCE = re.compile(r'\b' + MONTH + r'\s*\((?:annually|ongoing|quarterly|
 # Case-sensitive: deliverables start with a capital; wrapped lines ("support improved ...") continue.
 VERB = re.compile(r'^(?:Allocate|Maintain|Work|Increase|Develop|Implement|Investigate|Continue|Support|Ensure|Engage|Review|Establish|Promote|Provide|Report|Train|Build|Communicate|Create|Participate|Organise|Organize|Conduct|Identify|Register|Meet|Embed|Source|Commit|Encourage|Celebrate|Raise|Explore|Consult|Include|Measure|Appoint|Define|Demonstrate|Improve|Share|Recognise|Recognize|Partner|Collaborate|Monitor|Update|Submit|Complete|Deliver|Achieve|Publish|Hold|Host|Distribute|Circulate|Scope|Undertake|Facilitate|Invest|Grow|Offer|Attend|Display|Acknowledge|Seek|Strengthen|Expand|Introduce|Launch|Design|Co-design|Set|Track|Assess|Audit|Run|Sponsor|Fund|Advocate|Leverage|Plan|Prioritise|Prioritize|Procure|Purchase|Spend|Recruit|Retain|Mentor|Educate|Contact|Reach|Form|Convene|Nominate|Revise|Refresh|Renew'
                   r'|Aim|Target|Employ|Hire|Lift|Double|Utilise|Utilize|Use|Enter|Award|Attract|Exceed|Sustain|Invite'
-                  r'|Place|Remain|Foster|Enhance|Enable|Pursue)\b')
+                  r'|Place|Remain|Foster|Enhance|Enable|Pursue|Consolidate)\b')
 # "ED6. Achieve ..." (BHP): a letter-coded action number, always with its dot.
 # Rules-9: "e) Achieve ..." (SA Treasury) and three-digit action numbers with a decimal ("123.6 Commit ...", City of
-# Adelaide) number rows too.
+# Adelaide) number rows too. Rules-10: so do plain three-digit action numbers ("104. Maintain ...", CSIRO).
 NUMBERED = re.compile(r'^(?:[A-Z]{2,3}\d{1,2}(?:\.\d{1,2})*\.\s+|\d{1,2}(?:\.\d{1,2})*\.?\s+|\d{3}(?:\.\d{1,2})+\.?\s+'
-                      r'|[a-z]\)\s+)(?=\S)')
+                      r'|\d{3}\.\s+(?=[A-Z])|[a-z]\)\s+)(?=\S)')
 # "Annually review and implement ...", "Proactively increase ..." (KPMG, Australia Post): an adverb before the verb.
 ADVERB = re.compile(r'^(?:Annually|Quarterly|Biannually|Regularly|Continually|Continuously|Actively|Proactively|Formally'
-                    r'|Publicly|Jointly|Collectively|Progressively)\s+(?=[a-z])')
+                    r'|Publicly|Jointly|Collectively|Progressively|Periodically)\s+(?=[a-z])')
 
 
 # Rules-9: deliverables that open with their subject instead of a verb ("Annual procurement expenditure for ... to be set
@@ -618,7 +618,9 @@ def years(value):
 
 SUPPLY_NATION_MEMBERSHIP = re.compile(r'membership|\bmembers? of supply nation|\bas a member\b|\bbecome a member\b', re.I)
 # "Annually review potential for Supply Nation membership" (ac.care) is not a commitment to hold it either (rules-8).
+# Rules-10: "Investigate and maintain Supply Nation membership" (Anglicare WA) does commit to keeping it.
 NOT_YET = re.compile(r'^(?:continue to\s+)?(?:(?:annually\s+)?(?:investigate|explore|consider|scope|research|assess)\b'
+                     r'(?!\s+and\s+(?:maintain|renew|retain|hold|keep)\b)'
                      r'|(?:annually\s+)?review\s+(?:the\s+)?(?:potential|feasibility|need|benefits?|value|options?)\b)', re.I)
 SPEND_CONTEXT = re.compile(r'spend|procur|purchas|supplier|business|contract|goods and services', re.I)
 PROCUREMENT_STRATEGY = re.compile(r'procurement\b[^.;]{0,40}?\b(?:strateg(?:y|ies)|polic(?:y|ies)|plans?|guidance|guidelines'
@@ -648,7 +650,7 @@ def category(deliverable):
     if re.search(r'employ|recruit|retention|\bretain|\bfte\b|trainee|\binterns?\b|internship|apprentic|\bpositions?\b|workforce'
                  r'|talent|career|\bhir(?:e|es|ing)\b|staff base|\bcadet|\bgraduates?\b|placements?\b|representation'
                  r'|proportion of [^.]{0,40}(?:staff|employees)|(?:first nations|aboriginal|indigenous|islander)\s+'
-                 r'(?:staff|employees|people employed|workforce|talent)', s):
+                 r'(?:staff|employees|people employed|workforce|talent|team members)', s):   # team members: ASIC (rules-10)
         return 'employment'
     if 'supply nation' in s and re.search(r'certif', s):
         return 'supply_nation'
@@ -687,13 +689,18 @@ def targets(deliverable):
     deliverable = numbers(deliverable)
     # Rules-9: a share as it stands today is a baseline, not a target ("increase our current 0.9% representation",
     # AGL; "1.7% First Nations representation across our domestic workforce, as at 30 September 2024", CommBank).
+    # Rules-10: so is "(from 6% currently)" after the goal (Richmond FC).
     percents = [p for p in re.finditer(r'(\d+(?:\.\d+)?)\s*%', deliverable)
-                if not (re.search(r'\bcurrent(?:ly)?\s+(?:\w+\s+){0,2}$', deliverable[max(0, p.start() - 40):p.start()], re.I)
-                        or re.match(r'[^.%]{0,80}?\bas at\b', deliverable[p.end():], re.I))]
+                if not (re.search(r'\bcurrent(?:ly)?\s+(?:\w+\s+){0,2}$|\bbaseline\s+(?:of|is|was|at)?\s*$',
+                                  deliverable[max(0, p.start() - 40):p.start()], re.I)
+                        or re.match(r'[^.%]{0,80}?\bas at\b', deliverable[p.end():], re.I)
+                        or re.match(r'\s*\)?\s*currently\b', deliverable[p.end():], re.I))]
     if percents:
         # "from X% ... to Y%" is baseline -> goal: keep Y. Otherwise every distinct percentage is a target
-        # ("maintain a 7% minimum spend ... with an increase of 0.5% each year" keeps 7 and 0.5).
-        if len(percents) == 1 or re.search(r'\bfrom\b[^%]{0,80}%.{0,160}?\bto\b', deliverable, re.I | re.S):
+        # ("maintain a 7% minimum spend ... with an increase of 0.5% each year" keeps 7 and 0.5). Rules-10: only when
+        # the "from" share is one of those kept ("to 7% by 2025 (from 6% currently) and ... to 5%" keeps 7 and 5).
+        rise_pct = re.search(r'\bfrom\b[^%]{0,80}%.{0,160}?\bto\b', deliverable, re.I | re.S)
+        if len(percents) == 1 or rise_pct and any(rise_pct.start() <= p.start() < rise_pct.end() for p in percents):
             chosen = [percents[-1][1]]
         else:
             chosen = list(dict.fromkeys(p[1] for p in percents))
@@ -706,11 +713,17 @@ def targets(deliverable):
                        # "increase the number of ... businesses engaged by the City by 20 per cent" (City of Vincent)
                        or re.search(r'\bincrease\w*\s+the\s+number\s+of\b[^%.]{0,80}\b(?:businesses|suppliers)\b[^%.]{0,60}\bby\s*$',
                                     deliverable[max(0, by_value[value].start() - 200):by_value[value].start()], re.I)
+                       # Rules-10: "3% of average number of contracts" (ATO), "6% of eligible departmental procurements
+                       # (by volume)" (Industry) are shares of contracts, not of spend.
+                       else '% of contracts' if re.match(r'\s*of\s+(?:the\s+)?(?:average\s+|total\s+)?number\s+of\s+(?:\w+\s+){0,2}'
+                                                         r'contracts\b|[^.%]{0,60}\(by (?:volume|number)\)',
+                                                         deliverable[by_value[value].end():], re.I)
                        else '%') for value in chosen)
     # Contract-size thresholds ("contracts valued at $250,000 or more") are not spend targets; "aim for over $500,000"
     # is. Savings are not spend.
+    # Rules-10: "contracts with a total value of $20 million" (Water Corporation) is a target, not a contract size.
     money = [m for m in re.finditer(r'\$\s*(\d[\d,.]*)\s*(billion|million|bn|m|k)?\b', deliverable, re.I)
-             if not (re.search(r'(?:valued at|worth|value of|over|above|exceeding|greater than|more than|in excess of|up to'
+             if not (re.search(r'(?:valued at|worth|(?<!total )value of|over|above|exceeding|greater than|more than|in excess of|up to'
                                r'|under|below|less than)\s*$',
                                deliverable[max(0, m.start() - 40):m.start()], re.I)
                      and not re.search(r'(?:aim(?:ing)? (?:for|to (?:spend|reach|achieve))|target(?:ing)?(?: of)?|reach|achieve)\s+'
@@ -728,15 +741,19 @@ def targets(deliverable):
             r'|trainees|trainee|traineeships|traineeship|interns|intern|internships|internship|graduates|graduate|cadets|cadet'
             r'|cadetships|cadetship|placements|placement|apprentices|apprentice|apprenticeships|apprenticeship|workers|worker|places'
             r'|(?:employment|job|career)\s+opportunit(?:y|ies)|FTE)\b')
-    filler = (r'(?:(?:Aboriginal|and|or|Torres|Strait|Islander|Islanders|First|Nations?|Australian|total|full.time|new|additional'
+    # Rules-10: "12 First Peoples businesses" (Melbourne Water).
+    filler = (r"(?:(?:Aboriginal|and|or|Torres|Strait|Islander|Islanders|First|Nations?|Peoples?|People['’]s|Australian|total"
+              r'|full.time|new|additional'
               r'|Indigenous|owned|major|different|local|business|commercial|registered|certified|verified|arts|internship|cadet'
               r'|graduate|identified|paid|direct|small|social|community|existing|school|based|entry|level|ongoing|permanent'
               r'|casual|part.time|emerging|young|dedicated)[ /-]+){0,12}')
     rise = re.search(r'\bfrom\s+\d+\s+' + filler + unit + r'.{0,80}?\bto\s+(?!(?:19|20)\d{2}\b)(\d+)\b', deliverable, re.I | re.S)
     counts = list(re.finditer(r'\b(?!(?:19|20)\d{2}\b)(\d+)\s+' + filler + unit, deliverable, re.I))
     # The number after the unit: "suppliers (minimum 5)" (Goodstart), "First Nations staff to 39 (15%)" (ac.care).
+    # Rules-10: "3% First Nations employees (4)" (Tourism Australia).
     after = list(re.finditer(unit + r'\s*\(\s*(?:a\s+)?(?:minimum|min\.?|at least)(?:\s+of)?\s+(\d+)\s*\)', deliverable, re.I)) or \
-        list(re.finditer(r'\b(staff|employees|workforce|positions)\s+to\s+(?!(?:19|20)\d{2}\b)(\d+)\b(?!\.\d|\s*%)', deliverable, re.I))
+        list(re.finditer(r'\b(staff|employees|workforce|positions)\s+to\s+(?!(?:19|20)\d{2}\b)(\d+)\b(?!\.\d|\s*%)', deliverable, re.I)) or \
+        list(re.finditer(r'%\s+' + filler + r'\b(staff|employees|positions)\s*\((\d+)\)', deliverable, re.I))
     if rise:
         result.append(('count', Decimal(rise[2]), rise[1].lower()))   # "from 4 employees in 2025 to 6 in 2028": 6
     elif counts:
@@ -762,11 +779,16 @@ TIMELINE_GLUE = re.compile(r'\s*(?:to|until|till|and|or|through|thru|onwards?|on
                            r'|bi-?annually|biannually|each|every|per|in|from|with|review|reviewed|&|-|–|—)\b', re.I)
 
 
+# Rules-10: "February, annually" (Melbourne Water). Case-sensitive, so "we may, annually" in a sentence is not a date.
+MONTH_ANNUAL = re.compile(r'\b(?:January|February|March|April|May|June|July|August|September|October|November|December),\s*'
+                          r'(?:annually|quarterly|ongoing|yearly|bi-?annually|biannually)\b')
+
+
 def split_deliverable(joined):
     """deliverable / timeline / responsibility from one segment, or None without a timeline."""
     def find(pos):
         return (TIMELINE.search(joined, pos) or QUARTER.search(joined, pos) or SHORT_DATE.search(joined, pos)
-                or MONTH_CADENCE.search(joined, pos))
+                or MONTH_CADENCE.search(joined, pos) or MONTH_ANNUAL.search(joined, pos))
     match = find(0)
     if not match:
         return None
@@ -775,7 +797,10 @@ def split_deliverable(joined):
     # "Jul 2025 to Jun 2028", "May & November 2026", "2025 and annually" are one timeline, not more sentence.
     # Rules-9: "Targets are July 2022: 50 businesses July 2023: 60 businesses" (Australian Unity): a date with its target
     # is part of the sentence too.
-    while (re.match(r'\s*(?:[a-z]|\$|:\s*\$?\d)', joined[match.end():]) and not TIMELINE_GLUE.match(joined[match.end():])
+    # Rules-10: so is a bracketed date the sentence carries on after ("our formal engagement (April 2024) with our
+    # employees", SA Water).
+    while ((re.match(r'\s*(?:[a-z]|\$|:\s*\$?\d)', joined[match.end():]) and not TIMELINE_GLUE.match(joined[match.end():])
+            or joined[max(0, match.start() - 1):match.start()] == '(' and re.match(r'\)\s+[a-z]', joined[match.end():]))
            and (later := find(match.end()))):
         match = later
     end = match.end()
@@ -847,6 +872,12 @@ def target_category(base, deliverable, kind, unit):
     # contracts awarded and/or $30M spend").
     if kind == 'count' and unit == 'contracts' and base != 'employment':
         return 'procurement'
+    # Rules-10: businesses added to a vendor register or list (AOC's "Vendor Register to include thirty (30) ...
+    # businesses") are not commercial relationships.
+    if kind == 'count' and unit in BUSINESS_UNITS and base != 'employment' \
+            and re.search(r'\b(?:vendor|supplier)\s+(?:register|database|list|directory)\b', deliverable, re.I) \
+            and not re.search(r'relationship|contract|spend|procure|purchas', deliverable, re.I):
+        return 'other'
     if kind == 'count' and unit in BUSINESS_UNITS and base != 'employment':
         return 'supplier_relationships'
     # A number of people is never a number of businesses (rules-9: Melbourne Water's "34 employees").
@@ -874,9 +905,12 @@ PEOPLE_UNITS = {'staff', 'employees', 'employee', 'people', 'peoples', 'position
 ACTIVITY_RATE = re.compile(r'engagement activit|complet|training|\bcultural (?:learning|awareness|immersion|competenc)|learning'
                            r'|\bmodule|induction'
                            r'|orientation|participat|transition rate|compliance|development plan|immersion|survey|satisfaction'
-                           r'|scholar|(?:leadership|leaders|development|mentoring|accelerat\w*)\s+program(?:me)?s?\b', re.I)
+                           r'|scholar|(?:leadership|leaders|development|mentoring|accelerat\w*)\s+(?:[A-Z][\w-]*\s+){0,3}'
+                           r'program(?:me)?s?\b', re.I)
+# Rules-10: "the internal leadership Future Ready Program" (Northcott): a named programme between the words.
 PROGRAMME_PEOPLE = re.compile(r'pre-?employment|work experience|school students|scholarships?\b|mentees|to participate in'
-                              r'|(?:leadership|development|mentoring|accelerat\w*)\s+program|\battend|NAIDOC|celebrat', re.I)
+                              r'|(?:leadership|development|mentoring|accelerat\w*)\s+(?:[A-Z][\w-]*\s+){0,3}program'
+                              r'|\battend|NAIDOC|celebrat', re.I)
 
 
 def value_at_least(deliverable, floor):
@@ -930,6 +964,21 @@ def repair_lines(lines):
     return out
 
 
+# Rules-10: the timeline column printed before the deliverable on the same line ("Review in July 2024, 2025 and 2026
+# Ensure at least 3% procurement ...", "June 2025, 2026 and 2027 Continue to ...", ABC).
+LEAD_TIMELINE = re.compile(r'^(?:Review(?:ed)?\s+in\s+)?(' + TIMELINE.pattern + r'(?:\s*(?:,|and|&)\s*(?:' + MONTH + r'\s+)?'
+                           + YEAR + r')*)\s+(?=[A-Z])', re.I)
+
+
+def lead_timeline(line):
+    m = LEAD_TIMELINE.match(line)
+    return m if m and verb_start(line[m.end():]) else None
+
+
+STRATEGY_ITEM = re.compile(r'^(?:Develop|Implement|Review|Update|Refresh|Embed|Establish|Continue to (?:implement|review|update))\b'
+                           r'[^.;:]{0,60}?\bprocurement\s+(?:strateg(?:y|ies)|polic(?:y|ies))\b', re.I)
+
+
 def commitments(pages):
     output = []
     table_open = False
@@ -944,13 +993,18 @@ def commitments(pages):
         # onto the next page does not repeat its header there (ABC, Brotherhood of St Laurence): a page right after a
         # table page that still has a column of dates continues it.
         headed = bool(TABLE_HEADER.search(page))
-        in_table = (headed or (table_open and date_lines(page) >= 2)) and not activities
+        led = sum(bool(lead_timeline(l)) for l in lines)
+        in_table = (headed or led >= 3 or (table_open and (date_lines(page) >= 2 or led >= 2))) and not activities
         table_open = in_table
         dated, undated = [], []
         context, context_end = None, -1
         i = 0
         while i < len(lines):
-            line = lines[i]; bullet = bool(BULLET.match(line)); numbered = bool(NUMBERED.match(line))
+            line = lines[i]
+            lead = lead_timeline(line) if in_table and led else None
+            if lead:
+                line = line[lead.end():]
+            bullet = bool(BULLET.match(line)); numbered = bool(NUMBERED.match(line))
             start = NUMBERED.sub('', BULLET.sub('', line))
             if ACTION_TITLE.match(line) or re.match(r'^(?:Lead|Support):|^(?:Partner|Director|Manager|Lead)$', start) or not (
                     bullet or in_table and (verb_start(start) or numbered and len(start) >= 15 or re.match(r'^\d+(?:\.\d+)?%',start))):
@@ -975,13 +1029,16 @@ def commitments(pages):
                 if not step and (BULLET.match(following) or re.match(r'^\d{1,2}[.)]?\s*$',following) or SUB_NUMBERED.match(following)
                         or (verb_start(following) and not re.match(r'^(?:Support:|Partner$|Director$|Manager$|Lead$)',following))
                         or re.match(r'^\d+(?:\.\d+)?%',following)
-                        or re.match(r'^\d+\.\s+[A-Z]|^[A-Z]{2,3}\d{1,2}(?:\.\d{1,2})*\.\s|^Action\s+\d+:|^Contact details'
+                        or led and lead_timeline(following)
+                        # Rules-10: a numbered row that opens with its target ("4. 5% target for ...", Gowrie SA).
+                        or re.match(r'^\d+\.\s+[A-Z]|^\d{1,2}\.\s+\d+(?:\.\d+)?%|^[A-Z]{2,3}\d{1,2}(?:\.\d{1,2})*\.\s|^Action\s+\d+:'
+                                    r'|^Contact details'
                                     r'|^Action Deliverable', following)):
                     break
                 if len(' '.join(segment)) > 2000:
                     break
                 segment.append(following); j += 1
-            joined = ' '.join(segment)
+            joined = ' '.join(segment) + (' ' + lead[1] if lead else '')
             row = split_deliverable(joined)
             if row:
                 dated.append(dict(row, context=context if bullet else None))
@@ -1001,7 +1058,9 @@ def commitments(pages):
                 return targets(d)[0][0] != 'none'
             extra = [u for u in undated if len(u['deliverable']) >= 25
                      and (verb_start(u['deliverable']) or u['bullet'] and stated(u['deliverable']))]
-            if rows:
+            # Rules-10: one dated row among many undated ones (Our Watch's "October [2025, 2026, 2027]" dates are not
+            # read, but its "August, annually" is) is the exception: the page's dates were not read, keep its rows.
+            if rows and not (len(rows) == 1 and len(extra) >= 5):
                 extra = [u for u in extra if stated(u['deliverable'])
                          or category(u['deliverable']) in ('supply_nation', 'procurement_strategy')]
             rows = rows + [dict(deliverable=u['deliverable'], timeline=None, responsibility=None, context=u['context'])
@@ -1015,6 +1074,12 @@ def commitments(pages):
                     output.append(dict(category=target_category(base, r['deliverable'], kind, unit),deliverable=r['deliverable'],
                                        target_kind=kind,target_value=value,target_unit=unit,timeline=r['timeline'],
                                        responsibility=r['responsibility'],page=page_number,quote=r['deliverable']))
+                # Rules-10: reviewing a procurement policy so that it carries a spend target ("Review existing Procurement
+                # Policy ... - 5% total spend", Richmond FC) is a strategy commitment as well as the target.
+                if base in ('procurement', 'supplier_relationships') and STRATEGY_ITEM.match(r['deliverable']):
+                    output.append(dict(category='procurement_strategy', deliverable=r['deliverable'], target_kind='none',
+                                       target_value=None, target_unit=None, timeline=r['timeline'],
+                                       responsibility=r['responsibility'], page=page_number, quote=r['deliverable']))
     return output
 
 
