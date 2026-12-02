@@ -681,6 +681,82 @@ class Rules8(unittest.TestCase):
         self.assertEqual(R.target_category(R.category(hire),hire,'count','trainees'),'employment')
 
 
+class Rules9(unittest.TestCase):
+    """rap-rules-9: what the blind check of plans 61-90 (2 Dec 2026) found rules-8 missing (wording from real plans)."""
+
+    def found(self,rows):
+        return {(r['category'],r['target_kind'],r['target_value']) for r in rows}
+
+    def test_lettered_three_digit_three_level_and_spaced_numbers(self):
+        # SA Treasury: "e) ..." items; City of Adelaide: "123.6 ..."; City of Melbourne: "4.2.2 ..."; Hearing Australia: "9. 6 ...".
+        rows=R.commitments([page('d) Advertise job vacancies to effectively reach Aboriginal and\nTorres Strait Islander stakeholders.\n'
+                                 'May 2023 HR Manager\ne) Achieve a minimum of 4% of total DTF employees (across all\n'
+                                 'classifications) identifying as Aboriginal and/or Torres Strait\nIslander people.\nDecember\n2025\n'
+                                 'Under Treasurer\nf) Maintain Supply Nation membership. June, 2023,\n2024, 2025\nManager DTF\nProcurement')])
+        found=self.found(rows)
+        self.assertIn(('employment','percent',Decimal(4)),found)
+        self.assertIn(('supply_nation','none',None),found)
+        rows=R.commitments([page('123.6 Commit to achieving an\nAboriginal and Torres Strait Islander\nemployment target of 2% of all City of\n'
+                                 'Adelaide employees by 2027.\nJune 2027 Manager, People\n134.1 Maintain commercial relationships with two '
+                                 'Aboriginal and/or Torres Strait Islander businesses.\nJune 2026 Manager, Procurement')])
+        self.assertTrue({('employment','percent',Decimal(2)),('supplier_relationships','count',Decimal(2))}<=self.found(rows))
+        rows=R.commitments([page('Spend $2 million\nannually with\nAboriginal businesses.\n4.2.2 Maintain Supply Nation and Kinaway '
+                                 'memberships. Director\nProcurement\nJune\n2025')])
+        self.assertTrue({('procurement','money',Decimal(2000000)),('supply_nation','none',None)}<=self.found(rows))
+        rows=R.commitments([page('9. 5 Establish a peer mentoring program for staff.\nSeptember\n2024, 2025\nHead of People\n'
+                                 '9. 6 Increase the percentage of Aboriginal and\nTorres Strait Islander staff employed by Hearing\n'
+                                 'Australia overall from 3.5% to 4.5%.\nDecember\n2024 Head of People')])
+        self.assertIn(('employment','percent',Decimal('4.5')),self.found(rows))
+
+    def test_rows_that_open_with_their_subject_and_new_table_headers(self):
+        rows=R.commitments([page('Maintain commercial relationships with four (4) Aboriginal and/or Torres\nStrait Islander businesses.\n'
+                                 'Dec 2024, 2025, 2026, 2027 Executive General Manager -\nFinance & Investment\n'
+                                 'Annual procurement expenditure for Aboriginal and Torres Strait Islander\n'
+                                 'businesses to be set at a minimum of $500,000 per annum.\nDec 2024, 2025, 2026, 2027 Executive General Manager')])
+        self.assertTrue({('supplier_relationships','count',Decimal(4)),('procurement','money',Decimal(500000))}<=self.found(rows))
+        finance=('Theme Outcome Task Responsibility\nDeliverables 2026 Deliverables 2027 Deliverables 2028 Lead/Action:\n'
+                 'Finance will work towards\nincreasing Aboriginal\nand Torres Strait Islander\nrepresentation in its workforce\n'
+                 'to align with the Australian\nPublic Service Commission’s\ntarget of 5% by 2030.\nRefresh the Indigenous\n'
+                 'Recruitment, Retention and\nProfessional development\nstrategy.')
+        self.assertIn(('employment','percent',Decimal(5)),self.found(R.commitments([finance])))
+        wesfarmers=('Commitment Timeline\nDevelop and implement a Group-wide Aboriginal and Torres Strait Islander procurement\n'
+                    'guideline and panel to support increased engagement with suppliers\nDevelop in 2027;\nimplement in 2028\n'
+                    'Maintain relevant Aboriginal and Torres Strait Islander business and procurement\n'
+                    'memberships, including Supply Nation, to strengthen supplier relationships\nAnnually')
+        categories={r['category'] for r in R.commitments([wesfarmers])}
+        self.assertTrue({'procurement_strategy','supply_nation'}<=categories)
+        rows=R.commitments([page('In line with commitments within the Equity Plan, Melbourne Water will aim\nto increase its First Peoples '
+                                 'employment ratios up to 3.5% by 2027 (with\n1200 employees that is 34 employees in total).\n'
+                                 'February, annually EGM People &\nTransformation')])
+        self.assertTrue({('employment','percent',Decimal('3.5')),('employment','count',Decimal(34))}<=self.found(rows))
+
+    def test_dated_steps_inside_the_sentence(self):
+        rows=R.commitments([page('12.6 Maintain commercial relationships with Aboriginal and/or Torres Strait Islander businesses and engage\n'
+                                 'with more businesses each year. Targets are\nJuly 2022: 50 businesses\nJuly 2023: 60 businesses\n'
+                                 'July 2024: 70 businesses\nReview yearly July\n2023, 2024, 2025\nGeneral Manager, Finance Operations')])
+        values={r['target_value'] for r in rows if r['category']=='supplier_relationships'}
+        self.assertTrue(values and values<={Decimal(50),Decimal(60),Decimal(70)},values)
+
+    def test_baselines_units_growth_and_categories(self):
+        self.assertNotIn('percent',[t[0] for t in R.targets('Increase our current 0.9% representation of First Nations employees year-on-year.')])
+        self.assertNotIn('percent',[t[0] for t in R.targets('1.7% First Nations representation across our domestic workforce, as at 30 September 2024.')])
+        self.assertIn(('percent',Decimal(3),'%'),R.targets('Increase representation from our current 1.7% to 3% by 2030.'))
+        self.assertIn(('count',Decimal(60),'suppliers'),R.targets('Maintain commercial relationships with more than 60 First Nation suppliers.'))
+        self.assertIn(('count',Decimal(2),'places'),
+                      R.targets('Allocate at least two dedicated places to First Nations candidates in the Apprenticeship Program annual intake.'))
+        vincent=R.targets('Encourage staff to achieve a five per cent increase in annual procurement from Aboriginal and Torres Strait '
+                          'Islander businesses each year and increase the number of Aboriginal and/or Torres Strait Islander businesses '
+                          'engaged by the City by 20 per cent.')
+        self.assertIn(('percent',Decimal(20),'% growth'),vincent)
+        self.assertIn(('percent',Decimal(10),'%'),R.targets('Increase the number of Aboriginal and Torres Strait Islander Employees by 10% annually.'))
+        self.assertEqual(R.category('Develop and implement a Group-wide Aboriginal and Torres Strait Islander procurement guideline and panel.'),
+                         'procurement_strategy')
+        review='Review HR and recruitment procedures to remove barriers, including 1200 employees that is 34 employees in total.'
+        self.assertEqual(R.target_category('supplier_relationships',review,'count','employees'),'employment')
+        uq='Increase representation of Aboriginal and Torres Strait Islander people in engagement activities to 10%.'
+        self.assertEqual(R.target_category(R.category(uq),uq,'percent','%'),'other')
+
+
 @unittest.skipUnless(os.getenv('ILLOURA_MARKET_TEST_DATABASE_URL'),'Disposable PostgreSQL test database not configured')
 class Database(unittest.TestCase):
     @classmethod
