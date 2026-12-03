@@ -1,72 +1,72 @@
 {
- "checked_on": "2026-12-02",
- "parser_revision": "rap-rules-9",
- "method": "Blind check: the last 10 matched plans from the 1 Dec random draw (only 100 plans are matched; 90 were used in earlier checks or to tune the reader), none used to tune rules-9. A second AI reviewer (Codex, read-only) compared every stored value (12 fields, 120 in all) with the plan text, with page and quote. Accuracy = correct / (correct + wrong); unclear values are excluded. On the same plans the previous reader (rap-rules-8, live since 2 Dec) scores about 0.77. Only 10 plans, so the 30-plan criterion cannot be met by this check. Most remaining misses: employment targets written in words ('3 per cent') or with 'Zenadth Kes', and procurement strategy wording.",
+ "checked_on": "2026-12-03",
+ "parser_revision": "rap-rules-11",
+ "method": "Blind check: 30 of the 42 matched plans from the second RAP batch read on 3 Dec (142 plans are matched now; the other 100 were used in earlier checks and to tune the reader), taken in md5(document_sha256) order, a fixed pseudo-random order; none was used to tune rules-11. A second AI reviewer (Codex, read-only) compared every stored value (12 fields, 360 in all) with the plan text, with page and quote; Claude re-checked 6 of the wrong verdicts and 12 random correct ones against the page text (all upheld). Accuracy = correct / (correct + wrong); unclear values are excluded. Remaining misses: 'investigate/review Supply Nation membership' counted as membership (3), past procurement results or general wording counted as a procurement target (3), employment targets outside an action table (H3C, ILSC) and a RAP Working Group share counted as an employment target (Bond).",
  "summary": {
-  "plans_checked": 10,
-  "fields_checked": 120,
-  "correct": 100,
-  "wrong": 19,
-  "unclear": 1,
-  "accuracy": 0.8403,
+  "plans_checked": 30,
+  "fields_checked": 360,
+  "correct": 346,
+  "wrong": 14,
+  "unclear": 0,
+  "accuracy": 0.9611,
   "by_field": {
    "rap_type": {
-    "correct": 10,
+    "correct": 30,
     "wrong": 0,
     "unclear": 0
    },
    "period": {
-    "correct": 10,
+    "correct": 30,
     "wrong": 0,
     "unclear": 0
    },
    "has_procurement_target": {
-    "correct": 10,
-    "wrong": 0,
+    "correct": 27,
+    "wrong": 3,
     "unclear": 0
    },
    "procurement_spend_percent": {
-    "correct": 8,
-    "wrong": 1,
-    "unclear": 1
+    "correct": 30,
+    "wrong": 0,
+    "unclear": 0
    },
    "procurement_spend_money": {
-    "correct": 10,
+    "correct": 30,
     "wrong": 0,
     "unclear": 0
    },
    "supplier_relationships_target": {
-    "correct": 9,
+    "correct": 29,
     "wrong": 1,
     "unclear": 0
    },
    "employment_target": {
-    "correct": 6,
-    "wrong": 4,
+    "correct": 27,
+    "wrong": 3,
     "unclear": 0
    },
    "employment_target_percent": {
-    "correct": 6,
-    "wrong": 4,
+    "correct": 27,
+    "wrong": 3,
     "unclear": 0
    },
    "employment_target_count": {
-    "correct": 6,
-    "wrong": 4,
+    "correct": 30,
+    "wrong": 0,
     "unclear": 0
    },
    "supply_nation_membership": {
-    "correct": 9,
-    "wrong": 1,
+    "correct": 27,
+    "wrong": 3,
     "unclear": 0
    },
    "procurement_strategy": {
-    "correct": 6,
-    "wrong": 4,
+    "correct": 29,
+    "wrong": 1,
     "unclear": 0
    },
    "certified_required": {
-    "correct": 10,
+    "correct": 30,
     "wrong": 0,
     "unclear": 0
    }
@@ -74,156 +74,116 @@
  },
  "wrong": [
   {
-   "organisation": "Veolia Environmental Services Australia Pty Ltd",
-   "field": "employment_target_count",
-   "stored": null,
-   "plan_says": 60,
-   "page": 61,
-   "evidence": "committing to onboarding 60 First Nations individuals through the program over the next three years"
-  },
-  {
-   "organisation": "Gowrie SA",
-   "field": "employment_target",
-   "stored": false,
-   "plan_says": true,
-   "page": 11,
-   "evidence": "5% target for increasing Aboriginal and Zenadth Kes employment in in our workforce."
-  },
-  {
-   "organisation": "Gowrie SA",
-   "field": "employment_target_percent",
-   "stored": null,
-   "plan_says": 5,
-   "page": 11,
-   "evidence": "5% target for increasing Aboriginal and Zenadth Kes employment in in our workforce."
-  },
-  {
-   "organisation": "Australian Taxation Office (ATO)",
-   "field": "procurement_spend_percent",
-   "stored": 3,
-   "plan_says": 2,
-   "page": 14,
-   "evidence": "value target is 2% of the average value of contracts over the past 3 years"
-  },
-  {
-   "organisation": "Anglicare WA",
+   "organisation": "Goulburn Broken Catchment Management Authority (GBCMA)",
    "field": "supply_nation_membership",
-   "stored": false,
-   "plan_says": true,
-   "page": 24,
-   "evidence": "Investigate and maintain Supply Nation membership."
-  },
-  {
-   "organisation": "Northcott Disability Services",
-   "field": "employment_target_count",
-   "stored": 2,
-   "plan_says": null,
-   "page": 19,
-   "evidence": "Ensure a minimum of two Aboriginal and Torres Strait Islander staff are included in the internal leadership Future Ready Program annually."
-  },
-  {
-   "organisation": "Rottnest Island Authority (RIA)",
-   "field": "employment_target",
-   "stored": false,
-   "plan_says": true,
-   "page": 36,
-   "evidence": "Maintain an Aboriginal Heritage Officer role."
-  },
-  {
-   "organisation": "Rottnest Island Authority (RIA)",
-   "field": "employment_target_count",
-   "stored": null,
-   "plan_says": 1,
-   "page": 36,
-   "evidence": "Maintain an Aboriginal Heritage Officer role."
-  },
-  {
-   "organisation": "Richmond Football Club",
-   "field": "employment_target_percent",
-   "stored": 4,
-   "plan_says": 7,
-   "page": 22,
-   "evidence": "Increase Aboriginal and Torres Strait Islander employment at the Club to 7% by 2025"
-  },
-  {
-   "organisation": "Richmond Football Club",
-   "field": "employment_target_count",
-   "stored": null,
-   "plan_says": 1,
+   "stored": true,
+   "plan_says": false,
    "page": 23,
-   "evidence": "Continue to employ an Indigenous Projects Executive to oversee implementation of the RAP"
+   "evidence": "Review suitability of Supply Nation membership and/or identify room for growth with existing Aboriginal and Torres Strait Islander suppliers"
   },
   {
-   "organisation": "Richmond Football Club",
-   "field": "procurement_strategy",
-   "stored": false,
-   "plan_says": true,
-   "page": 22,
-   "evidence": "Review existing Procurement Policy and preferred supplier list and amend to reflect the following priorities:"
+   "organisation": "Brisbane City Council",
+   "field": "has_procurement_target",
+   "stored": true,
+   "plan_says": false,
+   "page": 15,
+   "evidence": "$9.08 million spent in procurement from 49 Aboriginal and Torres Strait Islander businesses."
   },
   {
-   "organisation": "SA Water",
-   "field": "employment_target",
-   "stored": false,
-   "plan_says": true,
-   "page": 37,
-   "evidence": "increasing employment of Aboriginal and Torres Strait Islander peoples to 3 per cent across all levels including people leadership roles."
+   "organisation": "Gannawarra Shire Council",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 26,
+   "evidence": "Investigate Supply Nation membership."
   },
   {
-   "organisation": "SA Water",
-   "field": "employment_target_percent",
-   "stored": null,
-   "plan_says": 3,
-   "page": 37,
-   "evidence": "increasing employment of Aboriginal and Torres Strait Islander peoples to 3 per cent across all levels including people leadership roles."
-  },
-  {
-   "organisation": "SA Water",
+   "organisation": "Orterra",
    "field": "procurement_strategy",
    "stored": true,
    "plan_says": false,
-   "page": 42,
-   "evidence": "publishing an Aboriginal and Torres Strait Islander Engagement Plan which delivers outcomes in employment, procurement spend and stakeholder engagement."
+   "page": 15,
+   "evidence": "Implement procurement practices to remove barriers to procuring goods and services from Aboriginal and Torres Strait Islander businesses."
   },
   {
-   "organisation": "Australian Securities & Investments Commission (ASIC)",
+   "organisation": "H+H Architects",
+   "field": "supply_nation_membership",
+   "stored": true,
+   "plan_says": false,
+   "page": 22,
+   "evidence": "Investigate Supply Nation membership and actively seek new networks and partnerships with relevant consultants/suppliers from Supply Nation."
+  },
+  {
+   "organisation": "H3C Plus Pty Ltd",
+   "field": "has_procurement_target",
+   "stored": false,
+   "plan_says": true,
+   "page": 16,
+   "evidence": "Establish agreements with one or more Indigenous-owned businesses specialising in services that complement our services provided."
+  },
+  {
+   "organisation": "H3C Plus Pty Ltd",
+   "field": "supplier_relationships_target",
+   "stored": null,
+   "plan_says": 1,
+   "page": 16,
+   "evidence": "Establish agreements with one or more Indigenous-owned businesses specialising in services that complement our services provided."
+  },
+  {
+   "organisation": "H3C Plus Pty Ltd",
    "field": "employment_target",
    "stored": false,
    "plan_says": true,
-   "page": 13,
-   "evidence": "to a target of 3% of all ASIC team members."
+   "page": 15,
+   "evidence": "Increase the percentage of Aboriginal and Torres Strait Islander employees to 5%."
   },
   {
-   "organisation": "Australian Securities & Investments Commission (ASIC)",
+   "organisation": "H3C Plus Pty Ltd",
    "field": "employment_target_percent",
    "stored": null,
-   "plan_says": 3,
-   "page": 13,
-   "evidence": "to a target of 3% of all ASIC team members."
+   "plan_says": 5,
+   "page": 15,
+   "evidence": "Increase the percentage of Aboriginal and Torres Strait Islander employees to 5%."
   },
   {
-   "organisation": "Australian Securities & Investments Commission (ASIC)",
-   "field": "procurement_strategy",
+   "organisation": "GateWay Health",
+   "field": "has_procurement_target",
+   "stored": true,
+   "plan_says": false,
+   "page": 22,
+   "evidence": "Develop commercial relationships with First Nations businesses."
+  },
+  {
+   "organisation": "Bond University",
+   "field": "employment_target",
+   "stored": true,
+   "plan_says": false,
+   "page": 16,
+   "evidence": "Maintain representation of as least twenty per cent Aboriginal and Torres Strait Islander peoples on the RAP Working Group"
+  },
+  {
+   "organisation": "Bond University",
+   "field": "employment_target_percent",
+   "stored": 20.0,
+   "plan_says": null,
+   "page": 16,
+   "evidence": "Maintain representation of as least twenty per cent Aboriginal and Torres Strait Islander peoples on the RAP Working Group"
+  },
+  {
+   "organisation": "Indigenous Land and Sea Corporation",
+   "field": "employment_target",
    "stored": false,
    "plan_says": true,
-   "page": 8,
-   "evidence": "Develop and provide internal procurement policies and resources"
+   "page": 11,
+   "evidence": "The IES sets a goal of 35 per cent Indigenous staff by 2028"
   },
   {
-   "organisation": "CSIRO Commonwealth Scientific and Industrial Research Organisation",
-   "field": "supplier_relationships_target",
+   "organisation": "Indigenous Land and Sea Corporation",
+   "field": "employment_target_percent",
    "stored": null,
-   "plan_says": 10,
-   "page": 39,
-   "evidence": "Maintain commercial relationships with at least 10 Aboriginal and/or Torres Strait Islander businesses."
-  },
-  {
-   "organisation": "CSIRO Commonwealth Scientific and Industrial Research Organisation",
-   "field": "procurement_strategy",
-   "stored": false,
-   "plan_says": true,
-   "page": 39,
-   "evidence": "Continue to implement the Aboriginal and Torres Strait Islander procurement strategy."
+   "plan_says": 35,
+   "page": 11,
+   "evidence": "The IES sets a goal of 35 per cent Indigenous staff by 2028"
   }
  ]
 }
