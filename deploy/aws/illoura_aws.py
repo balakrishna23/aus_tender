@@ -64,6 +64,7 @@ OPS_FILES = (
     "illoura_cloud_collect.py",
     "illoura_daily_brief.py",
     "illoura_research_export.py",
+    "illoura_market_refresh.py",
 )
 OPS_UNITS = (
     "illoura-cloud-collect.service",
@@ -81,6 +82,7 @@ OPS_TESTS = (
     "test_cloud_collect.py",
     "test_cloud_research_export.py",
     "test_cloud_research_monitor.py",
+    "test_cloud_market_refresh.py",
 )
 # Collector code: the source runner and the spiders package only (see deploy_collectors).
 COLLECTOR_DIR = "/opt/aus_tender"

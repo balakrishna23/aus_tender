@@ -46,9 +46,11 @@ def provision(private):
     databases=client.request('GET','/api/database')['data']
     database=next((d for d in databases if d['name']=='Illoura research (read only)'),None)
     if database is None:
+        # json-unfolding off: unfolding samples every JSON column hourly, which on the large views ran into the
+        # reader's 30 s statement timeout three times an hour (seen 9 Dec 2026).
         database=client.request('POST','/api/database',dict(name='Illoura research (read only)',engine='postgres',is_full_sync=False,
             details=dict(host='127.0.0.1',port=5432,dbname='illoura_market',user='illoura_market_reader',password=credentials['reader_password'],
-                         ssl=False,**{'schema-filters-type':'inclusion','schema-filters-patterns':'market'})))
+                         ssl=False,**{'schema-filters-type':'inclusion','schema-filters-patterns':'market','json-unfolding':False})))
     state_path=private/'provisioned.json'
     state=json.loads(state_path.read_text()) if state_path.exists() else {'cards':{}}
     state['database_id']=database['id']
