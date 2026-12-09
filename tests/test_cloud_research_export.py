@@ -204,6 +204,12 @@ class Install(unittest.TestCase):
         later = str(time.time() + 4 * 3600)
         self.assertEqual(self.install(self.writer(), environ={"ILLOURA_MORNING_DEADLINE": later})["status"], "updated")
 
+    def test_default_cap_leaves_headroom_over_the_observed_export(self):
+        # 954 s by hand on 10 Dec 2026 (725-759 s on 3 Dec): the morning cap needs room for growth, and with the
+        # reserve it must stay within an hour so the collect stage (routine + export + publish) keeps its bound.
+        self.assertGreaterEqual(export.EXPORT_TIMEOUT_SECONDS, 1.5 * 954)
+        self.assertLessEqual(export.EXPORT_TIMEOUT_SECONDS + export.MORNING_RESERVE_SECONDS, 3600)
+
 
 class CoordinatorHook(unittest.TestCase):
     def test_collect_refreshes_research_before_publication_and_never_raises(self):
