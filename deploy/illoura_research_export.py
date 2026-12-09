@@ -30,9 +30,11 @@ import uuid
 
 CONFIG = Path("/etc/illoura-market/refresh.json")
 TARGET = Path("/opt/aus_tender/databases/research.db")
-# 10 Dec 2026: raised from 300 s. The export takes 12-13 min since the national registers and RAP data
-# (725-759 s in the 3 Dec phases), so every morning export since 28 Nov timed out and kept the old file.
-EXPORT_TIMEOUT_SECONDS = 1200
+# 10 Dec 2026: raised from 300 s. The export takes 12-16 min since the national registers and RAP data
+# (725-759 s in the 3 Dec phases, 954 s by hand on 10 Dec), so every morning export since 28 Nov timed out and
+# kept the old file. 1,200 s (PR #63) left too little headroom; 1,800 s still fits the morning: collect ~26 min,
+# export, publish ~9 min, the research package (bounded by the 08:15 send) and compose before 08:15.
+EXPORT_TIMEOUT_SECONDS = 1800
 # Leave this much of the morning budget untouched for the brief itself.
 MORNING_RESERVE_SECONDS = 900
 
