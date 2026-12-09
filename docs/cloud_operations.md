@@ -227,7 +227,7 @@ runs `install`. That runs `export` as `ubuntu` with the research interpreter: on
 individuals and sole traders in the business registers included (since 25 November, flagged in
 `register_entities.is_individual`). `install` then checks
 the file (integrity, every table present, core tables not empty) and atomically replaces
-`/opt/aus_tender/databases/research.db`. It is bounded (300 seconds), skips itself when
+`/opt/aus_tender/databases/research.db`. It is bounded (1,200 seconds; 300 until 10 Dec 2026), skips itself when
 the morning budget is short, and never stops publication. On any failure the previous
 `research.db` is published unchanged, so the data can be up to a day older than the tender
 tables. Check `research.export_info` for the export time and `research.sources` for each

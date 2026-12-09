@@ -43,12 +43,12 @@ class ResearchRefreshIsolationTests(unittest.TestCase):
         for failure in [subprocess.TimeoutExpired('research',10),subprocess.CalledProcessError(1,['research']),OSError('fixture')]:
             with patch.object(brief.Path,'is_file',return_value=True),patch.object(brief,'utc_now',return_value=NOW),patch.object(brief,'bounded_command',side_effect=failure) as run:
                 self.assertEqual(brief.refresh_market_research(NOW+timedelta(hours=3))['status'],'failed')
-                self.assertEqual(run.call_args.args[1],905)
+                self.assertEqual(run.call_args.args[1],1805)
 
     def test_success_is_bounded(self):
         with patch.object(brief.Path,'is_file',return_value=True),patch.object(brief,'utc_now',return_value=NOW),patch.object(brief,'bounded_command') as run:
             self.assertEqual(brief.refresh_market_research(NOW+timedelta(hours=3))['status'],'completed')
-            self.assertEqual(run.call_args.args[0][-1],'900')
+            self.assertEqual(run.call_args.args[0][-1],'1800')
 
     def test_send_target_bounds_research_so_the_brief_is_on_time(self):
         with patch.object(brief.Path,'is_file',return_value=True),patch.object(brief,'utc_now',return_value=NOW),patch.object(brief,'bounded_command') as run:
@@ -67,9 +67,9 @@ class ResearchRefreshIsolationTests(unittest.TestCase):
 
     def test_helper_accepts_the_raised_cap_only(self):
         with patch.object(worker,'CONFIG',Path(tempfile.gettempdir())/'absent-illoura-refresh.json'):
-            self.assertEqual(worker.main(['--timeout','900']),0)
+            self.assertEqual(worker.main(['--timeout','1800']),0)
             with self.assertRaises(ValueError):
-                worker.main(['--timeout','901'])
+                worker.main(['--timeout','1801'])
 
     def test_helper_reads_the_configured_path_not_the_server_file(self):
         # On the server /etc/illoura-market/refresh.json exists and is root-only; main must use CONFIG.
