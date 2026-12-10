@@ -52,7 +52,9 @@ SEND_MARGIN_SECONDS = 900  # Leave 15 minutes before noon for the single send at
 # Optional morning research step (25 Nov 2026: raised from 210 s; the newer research build needs about 400 s).
 # 10 Dec 2026: raised from 900 s. The package build took about 14 min on 29 Nov and about 20 min from 1 Dec
 # (its buyer report alone grew to 9.5 min), so it timed out every morning. The send target still bounds it.
-RESEARCH_CAP_SECONDS = 1800
+# 11 Dec 2026: raised from 1800 s. It took 25.7 min on 10 Dec (06:51-07:17), 86% of the cap, and keeps growing.
+# The send-target bound below still ends it in time for compose and the 08:15 send.
+RESEARCH_CAP_SECONDS = 2700
 # The research step must also end early enough that the full compose bound plus this reserve fits before 08:15.
 SEND_ON_TIME_RESERVE_SECONDS = 300
 MAX_SELECTED = 10
