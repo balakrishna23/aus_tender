@@ -129,6 +129,37 @@ class WriteAndValidate(unittest.TestCase):
             export.export(self.dir / "unused.env", path)
 
 
+class PointerStatistics(unittest.TestCase):
+    """11 Dec 2026: never-analyzed current_* pointer tables made every current-contract query read the full history."""
+
+    class Conn:
+        def __init__(self, names):
+            self.names, self.sql = names, []
+
+        def exec_driver_sql(self, sql):
+            self.sql.append(sql)
+            return [(n,) for n in self.names] if sql == export.UNANALYZED_POINTERS else []
+
+    def test_only_never_analyzed_market_pointer_tables_are_analyzed(self):
+        conn = self.Conn(["current_procurement_snapshot", 'current_x"y'])
+        self.assertEqual(export.analyze_pointer_tables(conn), ["current_procurement_snapshot", 'current_x"y'])
+        self.assertEqual(conn.sql[1:], ['ANALYZE market."current_procurement_snapshot"', 'ANALYZE market."current_x""y"'])
+        query = " ".join(export.UNANALYZED_POINTERS.split())
+        for part in ("n.nspname = 'market'", "c.relkind = 'r'", "left(c.relname, 8) = 'current_'", "c.reltuples < 0"):
+            self.assertIn(part, query)
+
+    def test_nothing_runs_when_every_pointer_table_has_statistics(self):
+        conn = self.Conn([])
+        self.assertEqual(export.analyze_pointer_tables(conn), [])
+        self.assertEqual(conn.sql, [export.UNANALYZED_POINTERS])
+
+    def test_statistics_are_refreshed_before_the_read_only_snapshot(self):
+        import inspect
+        source = inspect.getsource(export.export)
+        self.assertLess(source.index("analyze_pointer_tables(conn)"), source.index("REPEATABLE READ"))
+        self.assertLess(source.index("conn.commit()"), source.index("REPEATABLE READ"))
+
+
 @unittest.skipIf(os.name == "nt", "install uses POSIX accounts")
 class Install(unittest.TestCase):
     def setUp(self):

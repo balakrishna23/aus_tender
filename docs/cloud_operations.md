@@ -233,6 +233,11 @@ the morning budget is short, and never stops publication. On any failure the pre
 tables. Check `research.export_info` for the export time and `research.sources` for each
 source's snapshot, date and licence.
 
+Before its read, `export` runs `ANALYZE` on any `market.current_*` pointer table that has never
+been analyzed (planner statistics only). Until 11 Dec 2026 they had none: the planner assumed
+~1,800 rows per pointer and read the whole `procurement_contracts` history (one full copy per
+daily snapshot) for every current-contract query, so the morning research steps grew every day.
+
 Refresh it by hand (root, outside 05:30-09:30 Sydney), then publish or wait for the next
 morning's publication:
 
