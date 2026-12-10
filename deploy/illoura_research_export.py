@@ -3,7 +3,8 @@
 Two halves:
   export   runs as the research owner (ubuntu) with the research interpreter. One REPEATABLE READ,
            READ ONLY transaction, so every table comes from the same database moment. Writes a new
-           SQLite file and nothing else.
+           SQLite file; before the read it only refreshes planner statistics of never-analyzed
+           market.current_* pointer tables (no data change).
   install  runs as root (from the collection coordinator before publication, or by hand). Runs
            `export` unprivileged into a private temporary folder, validates the file, then atomically
            replaces /opt/aus_tender/databases/research.db. Any failure leaves the previous file in
@@ -55,6 +56,24 @@ SCOPE_ABNS = """SELECT supplier_abn FROM market.current_contracts WHERE supplier
     UNION SELECT abn FROM market.v_aged_care_provider_proposals WHERE abn IS NOT NULL"""
 SCOPE_PLACEHOLDER = "__SCOPE_ABNS__"
 REGISTER_SCOPE = "(e.source IN ('acnc','oric') OR e.abn = ANY(" + SCOPE_PLACEHOLDER + "))"
+
+
+# 11 Dec 2026: the market.current_* pointer tables (one row per source) had never been analyzed, so the planner
+# assumed ~1,800 rows each and read the whole procurement_contracts history (15 GB, one full copy per daily
+# snapshot) for every current-contract query: ~55 s a scan, several scans each morning, growing every day.
+# Autovacuum never analyzes them (a row or two changes a day, far below its threshold). Once analyzed, the
+# current snapshot is read through its index and stays cached (0.8 s warm). Analyzing takes milliseconds.
+UNANALYZED_POINTERS = """SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'market' AND c.relkind = 'r' AND left(c.relname, 8) = 'current_' AND c.reltuples < 0
+    ORDER BY c.relname"""
+
+
+def analyze_pointer_tables(conn):
+    """Planner statistics for never-analyzed pointer tables (statistics only; no data change). Their names."""
+    names = [row[0] for row in conn.exec_driver_sql(UNANALYZED_POINTERS)]
+    for name in names:
+        conn.exec_driver_sql("ANALYZE market." + quoted(name))
+    return names
 
 
 def abn_array(values):
@@ -263,6 +282,8 @@ def export(environment, destination):
     counts = {}
     try:
         with engine.connect() as conn:
+            analyzed = analyze_pointer_tables(conn)
+            conn.commit()
             with conn.begin():
                 conn.exec_driver_sql("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
                 conn.exec_driver_sql("SET LOCAL statement_timeout = '600s'")
@@ -293,7 +314,8 @@ def export(environment, destination):
     finally:
         db.close()
         engine.dispose()
-    return {"status": "exported", "tables": counts, "seconds": round(time.monotonic() - started, 1)}
+    return {"status": "exported", "tables": counts, "analyzed_pointer_tables": analyzed,
+            "seconds": round(time.monotonic() - started, 1)}
 
 
 def validate(path):
